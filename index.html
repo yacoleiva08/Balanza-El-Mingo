@@ -788,11 +788,6 @@
     let currentSession = JSON.parse(localStorage.getItem('fc_session')) || null;
     let rateMode = 'ton';
     let lastCalc = {};
-    let deviceId = localStorage.getItem('fc_device_id');
-    if (!deviceId) {
-      deviceId = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
-      localStorage.setItem('fc_device_id', deviceId);
-    }
 
     // ==================== SINCRONIZACIÓN FIRESTORE ====================
     async function initFirestoreListeners() {
@@ -938,7 +933,7 @@
       handleLogin();
     };
 
-    window.handleLogin = async function () {
+    window.handleLogin = function () {
       const raw = document.getElementById('accessCodeInput').value.trim().toUpperCase();
       const errEl = document.getElementById('authError');
       errEl.classList.add('hidden');
@@ -968,25 +963,6 @@
         errEl.textContent = `Tu suscripción (${sub.code}) venció el ${sub.expires}. Renovala por $10.000/mes.`;
         errEl.classList.remove('hidden');
         return;
-      }
-
-      // Bloqueo a 1 solo celular (excepto el código de prueba DEMO-2026)
-      if (sub.code !== 'DEMO-2026') {
-        if (sub.deviceId && sub.deviceId !== deviceId) {
-          errEl.textContent = 'Este código ya está vinculado a otro celular. Si cambiaste de teléfono, pedí liberar tu acceso en Balanza El Mingo.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        if (!sub.deviceId) {
-          sub.deviceId = deviceId;
-          try {
-            if (sub.id) {
-              await setDoc(doc(db, 'subscribers', String(sub.id)), { deviceId }, { merge: true });
-            }
-          } catch (e) {
-            localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-          }
-        }
       }
 
       currentSession = { role: 'user', ...sub };
@@ -1331,36 +1307,16 @@
       }
     };
 
-   window.resetSubscriberDevice = async function (idx) {
-      const sub = subscribers[idx];
-      if (!sub) return;
-      sub.deviceId = '';
-      try {
-        if (sub.id) {
-          await setDoc(doc(db, 'subscribers', String(sub.id)), { deviceId: '' }, { merge: true });
-        }
-      } catch (e) {
-        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-        renderSubscribers();
-      }
-    };
-
     function renderSubscribers() {
       const tbody = document.getElementById('subscribersTableBody');
       if (!tbody) return;
       tbody.innerHTML = subscribers.map((s, idx) => `
         <tr>
-          <td class="py-2 px-2 font-semibold text-white">
-            ${s.name}
-            <span class="block text-[10px] font-normal ${s.deviceId ? 'text-sky-400' : 'text-slate-500'}">
-              ${s.deviceId ? '📱 Celular vinculado' : 'Sin vincular'}
-            </span>
-          </td>
+          <td class="py-2 px-2 font-semibold text-white">${s.name}</td>
           <td class="py-2 px-2 text-slate-300">${s.plate}</td>
           <td class="py-2 px-2 font-mono text-sky-400 font-bold">${s.code}</td>
           <td class="py-2 px-2 text-slate-300">${s.expires}</td>
           <td class="py-2 px-2 text-right space-x-2">
-            ${s.deviceId ? `<button onclick="resetSubscriberDevice(${idx})" class="text-amber-400 hover:underline font-semibold">Liberar Celu</button>` : ''}
             <button onclick="renewSubscriber(${idx})" class="text-emerald-400 hover:underline font-semibold">+30d</button>
             <button onclick="removeSubscriber(${idx})" class="text-rose-400 hover:underline font-semibold">Baja</button>
           </td>
