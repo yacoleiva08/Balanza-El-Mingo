@@ -34,7 +34,6 @@
   <!-- ==================== BARRA SUPERIOR INSTITUCIONAL ==================== -->
   <header class="sticky top-0 z-40 bg-black/90 backdrop-blur-md border-b border-sky-500/25">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Marca y Logo -->
       <a href="#inicio" onclick="showMainSite()" class="flex items-center gap-3 group">
         <div class="h-11 w-auto flex items-center bg-black rounded-lg overflow-hidden border border-slate-800 px-1.5">
           <img
@@ -54,7 +53,6 @@
         </div>
       </a>
 
-      <!-- Navegación Principal -->
       <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto text-xs font-semibold">
         <a href="#avisos" onclick="showMainSite()" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-900 transition">Avisos</a>
         <a href="#horarios" onclick="showMainSite()" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-900 transition">Horarios</a>
@@ -71,13 +69,12 @@
 
   <!-- ==================== SITIO INSTITUCIONAL BALANZA EL MINGO ==================== -->
   <div id="mainSiteView">
-    <!-- PORTADA / HERO -->
     <section id="inicio" class="relative overflow-hidden border-b border-slate-900 bg-gradient-to-b from-black via-slate-950 to-[#05070c]">
       <div class="max-w-6xl mx-auto px-4 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div class="lg:col-span-7 space-y-5">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-bold">
             <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
-            Pesaje Oficial de Camiones y Habiendo · Laguna Alsina
+            Pesaje Oficial de Camiones · Laguna Alsina
           </div>
 
           <h1 class="text-3xl sm:text-5xl font-black italic tracking-tight text-white leading-tight">
@@ -85,7 +82,7 @@
           </h1>
 
           <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-            Servicio de pesaje ágil y confiable sobre <strong class="text-white">Ruta 65 Km 391,3 (Laguna Alsina)</strong>. Consultá nuestros horarios, avisos operativos y accedé a la herramienta oficial para calcular la rentabilidad de tus fletes.
+            Servicio de pesaje ágil y confiable sobre <strong class="text-white">Ruta 65 Km 391,3 (Laguna Alsina)</strong>. Consultá horarios, avisos operativos y accedé a la herramienta oficial para calcular la rentabilidad de tus fletes.
           </p>
 
           <div class="flex flex-wrap gap-3 pt-1">
@@ -106,7 +103,6 @@
           </div>
         </div>
 
-        <!-- Tarjeta Visual del Logo -->
         <div class="lg:col-span-5">
           <div class="rounded-2xl bg-black border border-sky-500/30 p-4 shadow-2xl blue-glow">
             <img
@@ -117,7 +113,7 @@
             />
             <div id="fallbackHeroLogo" class="hidden py-10 px-4 text-center space-y-2">
               <p class="text-2xl font-black italic text-white">BALANZA <span class="text-sky-400">EL MINGO</span></p>
-              <p class="text-xs text-slate-400">Colocá el archivo <code class="text-sky-300">logo-balanza-el-mingo.jpg</code> junto a este HTML para ver tu logo acá.</p>
+              <p class="text-xs text-slate-400">Colocá <code class="text-sky-300">logo-balanza-el-mingo.jpg</code> junto a este HTML para ver el logo.</p>
             </div>
           </div>
         </div>
@@ -128,9 +124,9 @@
     <section id="avisos" class="max-w-6xl mx-auto px-4 py-12 space-y-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Cartelera Oficial</span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Cartelera Oficial en la Nube</span>
           <h2 class="text-2xl font-extrabold text-white mt-1">Avisos y Novedades de la Balanza</h2>
-          <p class="text-xs text-slate-400 mt-1">Información actualizada para transportistas, productores y clientes de la zona.</p>
+          <p class="text-xs text-slate-400 mt-1">Avisos ordenados y listos para compartir por WhatsApp sin fondos desprolijos.</p>
         </div>
         <button
           onclick="openFleteCalc('admin')"
@@ -140,9 +136,7 @@
         </button>
       </div>
 
-      <div id="noticesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Se renderiza dinámicamente desde JS -->
-      </div>
+      <div id="noticesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- ==================== BANNER PROMOCIONAL FLETCALC PRO ==================== -->
@@ -156,7 +150,7 @@
             FleteCalc <span class="text-sky-400">Pro</span> — Calculá tu viaje antes de arrancar
           </h2>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            No regales tu trabajo. Calculá en 30 segundos desde el celular el gasto real de <strong>gasoil (cargado y vacío), cubiertas, aceite, peajes, chofer y costos fijos</strong>, con precios de referencia actualizados.
+            Calculá en 30 segundos desde el celular el gasto real de <strong>gasoil (cargado y vacío), cubiertas, aceite, peajes, chofer y costos fijos</strong>, con precios de referencia actualizados por Balanza El Mingo.
           </p>
         </div>
 
@@ -177,7 +171,6 @@
 
     <!-- ==================== HORARIOS Y UBICACIÓN ==================== -->
     <section id="horarios" class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Horarios y Operativa -->
       <div class="lg:col-span-5 panel-card rounded-2xl p-6 space-y-4">
         <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Atención al Transporte</span>
         <h3 class="text-xl font-extrabold text-white">Horarios y Operativa</h3>
@@ -196,11 +189,10 @@
           </div>
         </div>
         <p class="text-xs text-slate-400 leading-relaxed">
-          Emisión de tickets de pesaje oficial, control de carga por eje/bruto y atención rápida sobre ruta.
+          Tickets de pesaje oficial, control de carga y atención directa sobre ruta en Laguna Alsina.
         </p>
       </div>
 
-      <!-- Ubicación y Contacto -->
       <div id="ubicacion" class="lg:col-span-7 panel-card rounded-2xl p-6 space-y-4">
         <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Cómo Llegar y Contacto</span>
         <h3 class="text-xl font-extrabold text-white">Ubicación y Datos Directos</h3>
@@ -223,7 +215,6 @@
           </div>
         </div>
 
-        <!-- Mapa Embebido Ruta 65 Laguna Alsina -->
         <div class="rounded-xl overflow-hidden border border-slate-800 h-52 bg-slate-950">
           <iframe
             title="Ubicación Balanza El Mingo - Ruta 65 Km 391,3 Laguna Alsina"
@@ -241,9 +232,8 @@
     </footer>
   </div>
 
-  <!-- ==================== MÓDULO FLETCALC PRO (LOGIN + APP + ADMIN) ==================== -->
+  <!-- ==================== MÓDULO FLETCALC PRO ==================== -->
   <div id="fleteCalcView" class="hidden min-h-screen bg-[#05070c]">
-    <!-- PANTALLA DE LOGIN / SUSCRIPCIÓN -->
     <div id="authScreen" class="max-w-md mx-auto px-4 py-10 space-y-6">
       <button onclick="showMainSite()" class="text-xs font-semibold text-sky-400 hover:underline">
         ← Volver a Balanza El Mingo
@@ -254,11 +244,10 @@
           FleteCalc <span class="text-sky-400">Pro</span>
         </h2>
         <p class="text-xs text-slate-400">
-          Un servicio digital de <strong class="text-slate-200">Balanza El Mingo</strong> para transportistas.
+          Servicio digital de <strong class="text-slate-200">Balanza El Mingo</strong> sincronizado en la nube.
         </p>
       </div>
 
-      <!-- Acceso con Código -->
       <div class="panel-card rounded-2xl p-6 space-y-4">
         <div>
           <label for="accessCodeInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
@@ -293,7 +282,6 @@
         </div>
       </div>
 
-      <!-- Tarjeta Suscripción $10.000/mes -->
       <div class="panel-card rounded-2xl p-5 border-sky-500/35 space-y-4">
         <div class="flex items-start justify-between gap-3">
           <div>
@@ -310,7 +298,7 @@
 
         <ul class="space-y-1.5 text-xs text-slate-300">
           <li><span class="text-sky-400 font-bold">✓</span> Cálculo de costos por viaje (cargado + vacío)</li>
-          <li><span class="text-sky-400 font-bold">✓</span> Precios de gasoil y cubiertas actualizados por Balanza El Mingo</li>
+          <li><span class="text-sky-400 font-bold">✓</span> Precios de gasoil y cubiertas actualizados en la nube</li>
           <li><span class="text-sky-400 font-bold">✓</span> Historial de viajes y envío de cotización por WhatsApp</li>
         </ul>
 
@@ -340,9 +328,7 @@
       </div>
     </div>
 
-    <!-- PANEL INTERNO LOGUEADO -->
     <div id="appScreen" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-5">
-      <!-- Subheader Usuario -->
       <div class="panel-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
@@ -363,7 +349,6 @@
         </div>
       </div>
 
-      <!-- Pestañas Internas -->
       <div class="flex gap-1.5 overflow-x-auto border-b border-slate-800 pb-1">
         <button onclick="switchTab('cotizador')" id="tab-cotizador" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-bold bg-sky-500 text-slate-950 whitespace-nowrap">
           Cotizador de Viaje
@@ -398,7 +383,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Inputs -->
           <div class="lg:col-span-6 panel-card rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">1. Datos del Viaje</h3>
@@ -461,7 +445,6 @@
             </div>
           </div>
 
-          <!-- Resultados -->
           <div class="lg:col-span-6 space-y-4">
             <div class="grid grid-cols-2 gap-3">
               <div class="panel-card rounded-2xl p-4">
@@ -626,12 +609,11 @@
         </div>
       </div>
 
-      <!-- TAB: PANEL ADMIN (AVISOS + PRECIOS + SUSCRIPTORES) -->
+      <!-- TAB: PANEL ADMIN -->
       <div id="view-admin" class="hidden space-y-5">
-        <!-- 1. Publicar Avisos en la Web de Balanza El Mingo -->
         <div class="panel-card rounded-2xl p-5 border-sky-500/40 space-y-4">
           <div>
-            <span class="text-[11px] font-extrabold uppercase text-sky-400">Cartelera Web de Balanza El Mingo</span>
+            <span class="text-[11px] font-extrabold uppercase text-sky-400">Cartelera Web en Firestore</span>
             <h3 class="text-base font-extrabold text-white">Publicar Nuevo Aviso (Reemplaza Estados de WhatsApp)</h3>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -646,16 +628,15 @@
           <textarea id="noticeBody" rows="2" placeholder="Escribí el mensaje claro para los transportistas..." class="w-full px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white"></textarea>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <button onclick="addNotice()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition">
-              Publicar Aviso en la Portada
+              Publicar Aviso en la Nube
             </button>
-            <span id="noticeToast" class="hidden text-xs text-emerald-400 font-semibold">✓ Aviso publicado en la página principal.</span>
+            <span id="noticeToast" class="hidden text-xs text-emerald-400 font-semibold">✓ Aviso publicado en Firestore.</span>
           </div>
         </div>
 
-        <!-- 2. Precios Globales -->
         <div class="panel-card rounded-2xl p-5 space-y-4">
           <div>
-            <span class="text-[11px] font-extrabold uppercase text-sky-400">Precios de Referencia</span>
+            <span class="text-[11px] font-extrabold uppercase text-sky-400">Precios Globales en Firestore</span>
             <h3 class="text-base font-extrabold text-white">Actualizar Gasoil y Cubiertas para Suscriptores</h3>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -669,16 +650,15 @@
             </div>
           </div>
           <button onclick="updateGlobalPrices()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
-            Actualizar Precios
+            Actualizar Precios en Firestore
           </button>
-          <p id="adminPriceToast" class="hidden text-xs text-emerald-400 font-semibold">✓ Precios actualizados.</p>
+          <p id="adminPriceToast" class="hidden text-xs text-emerald-400 font-semibold">✓ Precios actualizados en la nube.</p>
         </div>
 
-        <!-- 3. Suscriptores $10.000/mes -->
         <div class="panel-card rounded-2xl p-5 space-y-4">
           <div>
             <h3 class="text-base font-extrabold text-white">Suscriptores Activos ($10.000 ARS / mes)</h3>
-            <p class="text-xs text-slate-400">Generá códigos personales por 30 días para cada cliente.</p>
+            <p class="text-xs text-slate-400">Generá códigos personales por 30 días sincronizados en Firestore.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <input id="newSubName" type="text" placeholder="Nombre / Transporte" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white" />
@@ -707,34 +687,56 @@
     </div>
   </div>
 
-  <script>
+  <!-- ==================== FIREBASE FIRESTORE + LÓGICA ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc,
+      onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCE_OgmgE79XsOLmMoUMq-xrd8qh7AJ6MI",
+      authDomain: "balanza-el-mingo.firebaseapp.com",
+      projectId: "balanza-el-mingo",
+      storageBucket: "balanza-el-mingo.firebasestorage.app",
+      messagingSenderId: "772954729908",
+      appId: "1:772954729908:web:8c798ab1676792ec5396e1",
+      measurementId: "G-SRGTV8HX6J"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
     // ==================== FORMATEO ARGENTINO ====================
     const fmtMoney = (v) => '$ ' + (Number(v) || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtInt = (v) => Math.round(Number(v) || 0).toLocaleString('es-AR');
     const fmtDec = (v, d = 1) => (Number(v) || 0).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-    // ==================== DATOS INICIALES ====================
     const ADMIN_KEY = 'ADMIN-2026';
 
     const defaultNotices = [
       {
-        id: 1,
+        id: 'seed-1',
         tag: 'OPERATIVA',
         date: 'Hoy',
+        createdAt: 3,
         title: 'Pesaje oficial habilitado en Ruta 65 Km 391,3',
         body: 'Atención normal en Laguna Alsina para camiones cerealeros, hacienda y cargas generales. Consultas directas al 2923 44-4424.'
       },
       {
-        id: 2,
+        id: 'seed-2',
         tag: 'HERRAMIENTA PRO',
         date: 'Nuevo',
+        createdAt: 2,
         title: 'Ya podés calcular tus fletes con FleteCalc Pro',
         body: 'Suscribite por $10.000/mes y calculá desde tu celular el gasto real de gasoil, cubiertas, peajes y ganancia neta por viaje.'
       },
       {
-        id: 3,
+        id: 'seed-3',
         tag: 'HORARIOS',
         date: 'Vigente',
+        createdAt: 1,
         title: 'Horarios de atención y guardias de cosecha',
         body: 'Lunes a viernes de 07:30 a 12:30 y de 15:00 a 19:30 hs. Sábados por la mañana. Por pesajes fuera de horario, avisar con anticipación.'
       }
@@ -764,6 +766,7 @@
 
     const defaultSubscribers = [
       {
+        id: 'demo-sub',
         name: 'Transporte Demo',
         plate: 'AB 123 CD',
         code: 'DEMO-2026',
@@ -780,14 +783,55 @@
     let rateMode = 'ton';
     let lastCalc = {};
 
-    // ==================== NAVEGACIÓN SITIO vs FLETCALC ====================
-    function showMainSite() {
+    // ==================== SINCRONIZACIÓN FIRESTORE ====================
+    async function initFirestoreListeners() {
+      try {
+        const pricingRef = doc(db, 'config', 'pricing');
+        const pricingSnap = await getDoc(pricingRef);
+        if (!pricingSnap.exists()) {
+          await setDoc(pricingRef, defaultRefPrices);
+        }
+
+        onSnapshot(pricingRef, (snap) => {
+          if (snap.exists()) {
+            refPrices = { ...defaultRefPrices, ...snap.data() };
+            localStorage.setItem('fc_ref_prices', JSON.stringify(refPrices));
+            loadParamsIntoForm();
+            calculateTrip();
+          }
+        });
+
+        const noticesQ = query(collection(db, 'notices'), orderBy('createdAt', 'desc'));
+        onSnapshot(noticesQ, (snap) => {
+          if (!snap.empty) {
+            notices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            localStorage.setItem('bm_notices', JSON.stringify(notices));
+          }
+          renderNotices();
+        });
+
+        onSnapshot(collection(db, 'subscribers'), (snap) => {
+          if (!snap.empty) {
+            subscribers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+            renderSubscribers();
+          }
+        });
+      } catch (err) {
+        console.warn('Firestore en modo respaldo local:', err);
+        renderNotices();
+        renderSubscribers();
+      }
+    }
+
+    // ==================== NAVEGACIÓN ====================
+    window.showMainSite = function () {
       document.getElementById('fleteCalcView').classList.add('hidden');
       document.getElementById('mainSiteView').classList.remove('hidden');
       renderNotices();
-    }
+    };
 
-    function openFleteCalc(targetTab = null) {
+    window.openFleteCalc = function (targetTab = null) {
       document.getElementById('mainSiteView').classList.add('hidden');
       document.getElementById('fleteCalcView').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -801,13 +845,14 @@
         document.getElementById('appScreen').classList.add('hidden');
         document.getElementById('authScreen').classList.remove('hidden');
       }
-    }
+    };
 
-    // ==================== AVISOS DE LA BALANZA ====================
+    // ==================== AVISOS ====================
     function renderNotices() {
       const grid = document.getElementById('noticesGrid');
+      if (!grid) return;
       const isAdmin = currentSession && currentSession.role === 'admin';
-      grid.innerHTML = notices.map((n, idx) => {
+      grid.innerHTML = notices.map((n) => {
         const waText = encodeURIComponent(`*Balanza El Mingo - ${n.title}*\n${n.body}\nRuta 65 Km 391,3 - Laguna Alsina`);
         return `
           <article class="panel-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
@@ -816,7 +861,7 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/15 text-sky-400 border border-sky-500/30">
                   ${n.tag}
                 </span>
-                <span class="text-[11px] text-slate-400">${n.date}</span>
+                <span class="text-[11px] text-slate-400">${n.date || ''}</span>
               </div>
               <h3 class="text-base font-extrabold text-white leading-snug">${n.title}</h3>
               <p class="text-xs text-slate-300 leading-relaxed">${n.body}</p>
@@ -830,49 +875,59 @@
               >
                 Compartir en WhatsApp →
               </a>
-              ${isAdmin ? `<button onclick="deleteNotice(${idx})" class="text-[11px] text-rose-400 hover:underline">Borrar</button>` : ''}
+              ${isAdmin ? `<button onclick="deleteNotice('${n.id}')" class="text-[11px] text-rose-400 hover:underline">Borrar</button>` : ''}
             </div>
           </article>
         `;
       }).join('');
     }
 
-    function addNotice() {
+    window.addNotice = async function () {
       const tag = document.getElementById('noticeTag').value;
       const title = document.getElementById('noticeTitle').value.trim();
       const body = document.getElementById('noticeBody').value.trim();
       if (!title || !body) return;
 
-      notices.unshift({
-        id: Date.now(),
+      const newNotice = {
         tag,
-        date: new Date().toLocaleDateString('es-AR'),
         title,
-        body
-      });
-      localStorage.setItem('bm_notices', JSON.stringify(notices));
+        body,
+        date: new Date().toLocaleDateString('es-AR'),
+        createdAt: Date.now()
+      };
+
+      try {
+        await addDoc(collection(db, 'notices'), newNotice);
+      } catch (e) {
+        notices.unshift({ id: String(Date.now()), ...newNotice });
+        localStorage.setItem('bm_notices', JSON.stringify(notices));
+        renderNotices();
+      }
+
       document.getElementById('noticeTitle').value = '';
       document.getElementById('noticeBody').value = '';
-      renderNotices();
-
       const toast = document.getElementById('noticeToast');
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 2500);
-    }
+    };
 
-    function deleteNotice(idx) {
-      notices.splice(idx, 1);
-      localStorage.setItem('bm_notices', JSON.stringify(notices));
-      renderNotices();
-    }
+    window.deleteNotice = async function (id) {
+      try {
+        await deleteDoc(doc(db, 'notices', String(id)));
+      } catch (e) {
+        notices = notices.filter(n => String(n.id) !== String(id));
+        localStorage.setItem('bm_notices', JSON.stringify(notices));
+        renderNotices();
+      }
+    };
 
-    // ==================== AUTENTICACIÓN FLETCALC ====================
-    function quickLogin(code) {
+    // ==================== AUTENTICACIÓN ====================
+    window.quickLogin = function (code) {
       document.getElementById('accessCodeInput').value = code;
       handleLogin();
-    }
+    };
 
-    function handleLogin() {
+    window.handleLogin = function () {
       const raw = document.getElementById('accessCodeInput').value.trim().toUpperCase();
       const errEl = document.getElementById('authError');
       errEl.classList.add('hidden');
@@ -890,7 +945,7 @@
         return;
       }
 
-      const sub = subscribers.find(s => s.code.toUpperCase() === raw);
+      const sub = subscribers.find(s => (s.code || '').toUpperCase() === raw);
       if (!sub) {
         errEl.textContent = 'Código no encontrado. Pedí tu suscripción ($10.000/mes) en Balanza El Mingo.';
         errEl.classList.remove('hidden');
@@ -907,14 +962,15 @@
       currentSession = { role: 'user', ...sub };
       localStorage.setItem('fc_session', JSON.stringify(currentSession));
       initApp();
-    }
+    };
 
-    function logout() {
+    window.logout = function () {
       currentSession = null;
       localStorage.removeItem('fc_session');
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
-    }
+      renderNotices();
+    };
 
     function initApp() {
       document.getElementById('authScreen').classList.add('hidden');
@@ -934,10 +990,11 @@
       loadParamsIntoForm();
       renderHistory();
       renderSubscribers();
+      renderNotices();
       calculateTrip();
     }
 
-    function switchTab(tabName) {
+    window.switchTab = function (tabName) {
       ['cotizador', 'parametros', 'historial', 'admin'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
         const btn = document.getElementById('tab-' + t);
@@ -946,7 +1003,7 @@
       document.getElementById('view-' + tabName).classList.remove('hidden');
       const activeBtn = document.getElementById('tab-' + tabName);
       activeBtn.className = 'tab-btn px-4 py-2 rounded-t-xl text-xs font-bold bg-sky-500 text-slate-950 whitespace-nowrap';
-    }
+    };
 
     // ==================== PARÁMETROS Y COTIZADOR ====================
     function loadParamsIntoForm() {
@@ -979,13 +1036,13 @@
       document.getElementById('bannerLastUpdate').textContent = 'Actualizado: ' + refPrices.updatedAt;
     }
 
-    function toggleReferencePrices() {
+    window.toggleReferencePrices = function () {
       userParams.useRef = document.getElementById('useRefPrices').checked;
       loadParamsIntoForm();
       saveUserParams();
-    }
+    };
 
-    function saveUserParams() {
+    window.saveUserParams = function () {
       userParams.useRef = document.getElementById('useRefPrices').checked;
       if (!userParams.useRef) {
         userParams.fuelPrice = parseFloat(document.getElementById('pFuelPrice').value) || 0;
@@ -1008,9 +1065,9 @@
       localStorage.setItem('fc_user_params', JSON.stringify(userParams));
       loadParamsIntoForm();
       calculateTrip();
-    }
+    };
 
-    function setRateMode(mode) {
+    window.setRateMode = function (mode) {
       rateMode = mode;
       const tonBtn = document.getElementById('modeTonBtn');
       const fixBtn = document.getElementById('modeFixedBtn');
@@ -1026,18 +1083,18 @@
         document.getElementById('tonInputs').classList.add('hidden');
       }
       calculateTrip();
-    }
+    };
 
-    function resetTripInputs() {
+    window.resetTripInputs = function () {
       document.getElementById('tripRoute').value = '';
       document.getElementById('kmLoaded').value = 0;
       document.getElementById('kmEmpty').value = 0;
       document.getElementById('tolls').value = 0;
       document.getElementById('extras').value = 0;
       calculateTrip();
-    }
+    };
 
-    function calculateTrip() {
+    window.calculateTrip = function () {
       const kmL = parseFloat(document.getElementById('kmLoaded').value) || 0;
       const kmE = parseFloat(document.getElementById('kmEmpty').value) || 0;
       const totalKm = kmL + kmE;
@@ -1106,9 +1163,9 @@
         net,
         minSuggested
       };
-    }
+    };
 
-    function shareQuoteWhatsApp() {
+    window.shareQuoteWhatsApp = function () {
       const msg = [
         `*Cotización de Viaje - Balanza El Mingo / FleteCalc Pro*`,
         `Ruta: ${lastCalc.route}`,
@@ -1119,16 +1176,16 @@
         `Tarifa Mín. Sugerida (+20%): ${fmtMoney(lastCalc.minSuggested)}`
       ].join('\n');
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-    }
+    };
 
-    function saveTripToHistory() {
+    window.saveTripToHistory = function () {
       tripHistory.unshift({ ...lastCalc });
       localStorage.setItem('fc_history', JSON.stringify(tripHistory));
       renderHistory();
       const toast = document.getElementById('saveToast');
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 2500);
-    }
+    };
 
     function renderHistory() {
       const tbody = document.getElementById('historyTableBody');
@@ -1148,13 +1205,13 @@
       `).join('');
     }
 
-    function clearHistory() {
+    window.clearHistory = function () {
       tripHistory = [];
       localStorage.setItem('fc_history', JSON.stringify(tripHistory));
       renderHistory();
-    }
+    };
 
-    function exportHistoryCSV() {
+    window.exportHistoryCSV = function () {
       if (!tripHistory.length) return;
       const rows = [
         ['Fecha', 'Ruta', 'Km Totales', 'Flete Bruto', 'Costo Estimado', 'Ganancia Neta'],
@@ -1167,54 +1224,86 @@
       a.href = url;
       a.download = 'historial_viajes_balanza_el_mingo.csv';
       a.click();
-    }
+    };
 
-    // ==================== ADMIN ====================
-    function updateGlobalPrices() {
+    // ==================== ADMIN EN FIRESTORE ====================
+    window.updateGlobalPrices = async function () {
       const f = parseFloat(document.getElementById('adminFuelPrice').value);
       const t = parseFloat(document.getElementById('adminTirePrice').value);
       if (f > 0) refPrices.fuelPrice = f;
       if (t > 0) refPrices.tirePrice = t;
       refPrices.updatedAt = new Date().toLocaleDateString('es-AR');
+
       localStorage.setItem('fc_ref_prices', JSON.stringify(refPrices));
+      try {
+        await setDoc(doc(db, 'config', 'pricing'), refPrices, { merge: true });
+      } catch (e) {
+        console.warn('No se pudo actualizar pricing en Firestore:', e);
+      }
+
       loadParamsIntoForm();
       calculateTrip();
       const toast = document.getElementById('adminPriceToast');
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 2500);
-    }
+    };
 
-    function addSubscriber() {
+    window.addSubscriber = async function () {
       const name = document.getElementById('newSubName').value.trim();
       const plate = document.getElementById('newSubPlate').value.trim().toUpperCase();
       const code = document.getElementById('newSubCode').value.trim().toUpperCase();
       if (!name || !plate || !code) return;
 
       const expires = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-      subscribers.unshift({ name, plate, code, expires });
-      localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+      const subData = { name, plate, code, expires };
+
+      try {
+        await addDoc(collection(db, 'subscribers'), subData);
+      } catch (e) {
+        subscribers.unshift({ id: String(Date.now()), ...subData });
+        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+        renderSubscribers();
+      }
 
       document.getElementById('newSubName').value = '';
       document.getElementById('newSubPlate').value = '';
       document.getElementById('newSubCode').value = '';
-      renderSubscribers();
-    }
+    };
 
-    function renewSubscriber(idx) {
-      const base = Math.max(Date.now(), new Date(subscribers[idx].expires).getTime());
-      subscribers[idx].expires = new Date(base + 30 * 86400000).toISOString().slice(0, 10);
-      localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-      renderSubscribers();
-    }
+    window.renewSubscriber = async function (idx) {
+      const sub = subscribers[idx];
+      if (!sub) return;
+      const base = Math.max(Date.now(), new Date(sub.expires).getTime());
+      const newExpires = new Date(base + 30 * 86400000).toISOString().slice(0, 10);
+      sub.expires = newExpires;
 
-    function removeSubscriber(idx) {
-      subscribers.splice(idx, 1);
-      localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-      renderSubscribers();
-    }
+      try {
+        if (sub.id) {
+          await setDoc(doc(db, 'subscribers', String(sub.id)), { expires: newExpires }, { merge: true });
+        }
+      } catch (e) {
+        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+        renderSubscribers();
+      }
+    };
+
+    window.removeSubscriber = async function (idx) {
+      const sub = subscribers[idx];
+      if (!sub) return;
+      try {
+        if (sub.id) {
+          await deleteDoc(doc(db, 'subscribers', String(sub.id)));
+        }
+      } catch (e) {
+        subscribers.splice(idx, 1);
+        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+        renderSubscribers();
+      }
+    };
 
     function renderSubscribers() {
       const tbody = document.getElementById('subscribersTableBody');
+      if (!tbody) return;
       tbody.innerHTML = subscribers.map((s, idx) => `
         <tr>
           <td class="py-2 px-2 font-semibold text-white">${s.name}</td>
@@ -1229,8 +1318,9 @@
       `).join('');
     }
 
-    // Render inicial
+    // Arranque inicial
     renderNotices();
+    initFirestoreListeners();
   </script>
 </body>
 </html>
