@@ -689,6 +689,9 @@
           <input id="finMonth" type="month" onchange="renderFinance()" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
           <select id="finFilter" onchange="renderFinance()" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700"></select>
           <div id="finSummary" class="grid grid-cols-2 gap-3 text-sm"></div>
+          <div class="space-y-3"><h4 class="font-bold text-white">Distribución de gastos</h4><div id="finBars" class="space-y-3"></div></div>
+          <div class="space-y-3"><h4 class="font-bold text-white">Evolución de los últimos 6 meses</h4><div id="finTrend" class="space-y-3"></div></div>
+          <div class="space-y-3"><h4 class="font-bold text-white">Comparación por camión · mes seleccionado</h4><div id="finRanking" class="overflow-x-auto"></div></div>
           <p class="text-xs text-slate-400">Resultado de ingresos y gastos registrados; no incluye costos no cargados ni equivale a utilidad contable. Los viajes cotizados no se contabilizan automáticamente.</p>
           <div id="finRows" class="space-y-2"></div>
         </div>
@@ -1140,6 +1143,33 @@
       for(const [label,value] of [['Ingresos',income],['Combustible',fuel],['Mantenimiento',maint],['Otros gastos',other],['Egresos',out],['Resultado registrado',income-out]]){
         const el=document.createElement('div');el.className='bg-slate-900 rounded-xl p-3';el.textContent=label+': '+fmtMoney(value);summary.append(el);
       }
+      const metric=(label,value)=>{const el=document.createElement('div');el.className='bg-slate-900 rounded-xl p-3';el.textContent=label+': '+value;summary.append(el);};
+      metric('Margen registrado',income>0?fmtDec((income-out)/income*100,1)+'%':'Sin ingresos');
+      const liters=rows.filter(x=>x.kind==='combustible').reduce((n,x)=>n+Number(x.liters||0),0);
+      metric('Litros cargados',fmtDec(liters,1)+' L');
+      metric('Precio medio por litro',liters>0?fmtMoney(fuel/liters):'Sin cargas');
+      const bars=document.getElementById('finBars');bars.replaceChildren();
+      const bar=(parent,label,value,max,color)=>{
+        const row=document.createElement('div');const title=document.createElement('div');title.className='text-xs text-slate-300';title.textContent=label+' · '+fmtMoney(value);
+        const track=document.createElement('div');track.className='h-3 bg-slate-800 rounded-full overflow-hidden';
+        const fill=document.createElement('div');fill.className='h-full rounded-full '+color;fill.style.width=(max>0?Math.min(100,Math.max(0,value/max*100)):0)+'%';track.append(fill);row.append(title,track);parent.append(row);
+      };
+      for(const [label,value,color] of [['Combustible',fuel,'bg-sky-500'],['Mantenimiento',maint,'bg-amber-500'],['Otros gastos',other,'bg-slate-400']])bar(bars,label,value,out,color);
+      const totals=items=>items.reduce((a,x)=>{if(x.kind==='ingreso')a.income+=Number(x.amount);else a.out+=Number(x.amount);return a;},{income:0,out:0});
+      const trend=document.getElementById('finTrend');trend.replaceChildren();
+      const months=[];
+      const [year,m]=month.value.split('-').map(Number);
+      for(let i=5;i>=0;i--){const d=new Date(Date.UTC(year,m-1-i,1));const key=d.toISOString().slice(0,7);months.push({key,...totals(finance.filter(x=>x.date.startsWith(key)&&(!filter.value||x.plate===filter.value)))});}
+      const max=Math.max(0,...months.flatMap(x=>[x.income,x.out]));
+      for(const x of months){const group=document.createElement('div');group.className='space-y-1';const label=document.createElement('p');label.className='text-xs font-bold';label.textContent=x.key+' · Resultado '+fmtMoney(x.income-x.out);group.append(label);bar(group,'Ingresos',x.income,max,'bg-emerald-500');bar(group,'Egresos',x.out,max,'bg-rose-500');trend.append(group);}
+      const ranking=document.getElementById('finRanking');ranking.replaceChildren();
+      const monthly=finance.filter(x=>x.date.startsWith(month.value));
+      const plates=[...new Set([...fleet.trucks.map(t=>t.plate),...monthly.map(x=>x.plate)])];
+      const stats=plates.map(plate=>({plate,...totals(monthly.filter(x=>x.plate===plate))})).sort((a,b)=>(b.income-b.out)-(a.income-a.out));
+      const table=document.createElement('table');table.className='w-full text-xs text-left';
+      const header=table.createTHead().insertRow();for(const title of ['Patente','Ingresos','Egresos','Resultado','Margen']){const th=document.createElement('th');th.className='p-2';th.textContent=title;header.append(th);}
+      const body=table.createTBody();for(const x of stats){const row=body.insertRow();for(const value of [x.plate,fmtMoney(x.income),fmtMoney(x.out),fmtMoney(x.income-x.out),x.income>0?fmtDec((x.income-x.out)/x.income*100,1)+'%':'—']){const cell=row.insertCell();cell.className='p-2 whitespace-nowrap';cell.textContent=value;}}
+      ranking.append(table);
       const list=document.getElementById('finRows');list.replaceChildren();
       rows.forEach(x=>{const row=document.createElement('div');row.className='flex justify-between gap-2 bg-slate-900 rounded-xl p-3 text-xs';const label=document.createElement('span');label.textContent=[x.date,x.plate,x.kind,fmtMoney(x.amount),x.liters?x.liters+' L':'',x.note].filter(Boolean).join(' · ');const b=document.createElement('button');b.textContent='Eliminar';b.className='text-rose-400';b.onclick=()=>removeFinance(x.id);row.append(label,b);list.append(row);});
       renderFinanceFields();
