@@ -311,37 +311,14 @@
       </div>
 
       <div class="panel-card rounded-2xl p-6 space-y-4">
-        <div>
-          <label for="accessCodeInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-            Código de Suscriptor o Clave Admin
-          </label>
-          <input
-            id="accessCodeInput"
-            type="text"
-            placeholder="Ej: DEMO-2026"
-            class="w-full px-4 py-3 rounded-xl bg-black border border-slate-700 text-white placeholder-slate-500 font-bold tracking-wider uppercase focus:outline-none focus:border-sky-500"
-          />
-          <p id="authError" class="hidden text-xs text-rose-400 mt-2 font-medium"></p>
-        </div>
-
-        <button
-          onclick="handleLogin()"
-          class="w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition"
-        >
-          Ingresar al Cotizador
-        </button>
-
-        <div class="pt-3 border-t border-slate-800">
-          <p class="text-[11px] text-slate-400 text-center mb-2">Accesos rápidos de prueba:</p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="quickLogin('DEMO-2026')" class="py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200">
-              Probar Camionero
-            </button>
-            <button type="button" onclick="quickLogin('ADMIN-2026')" class="py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-xs font-semibold text-sky-400">
-              Probar Admin
-            </button>
-          </div>
-        </div>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="Correo electrónico" class="w-full p-3 rounded-xl bg-black border border-slate-700 text-white">
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña" class="w-full p-3 rounded-xl bg-black border border-slate-700 text-white">
+        <p id="authError" class="hidden text-xs text-rose-400"></p>
+        <button onclick="handleLogin()" class="w-full p-3 rounded-xl bg-sky-500 text-black font-bold">Ingresar</button>
+        <button onclick="registerAccount()" class="w-full p-3 rounded-xl border border-sky-500 text-sky-400">Crear cuenta</button>
+        <button onclick="resetPassword()" class="text-xs text-sky-400">Recuperar contraseña</button>
+        <button onclick="logout()" class="block text-xs text-slate-400">Cerrar sesión</button>
+        <p class="text-xs text-slate-400">La suscripción se activa manualmente después del pago. No compartas tu contraseña.</p>
       </div>
 
       <div class="panel-card rounded-2xl p-5 border-sky-500/35 space-y-4">
@@ -720,12 +697,12 @@
         <div class="panel-card rounded-2xl p-5 space-y-4">
           <div>
             <h3 class="text-base font-extrabold text-white">Suscriptores Activos ($10.000 ARS / mes)</h3>
-            <p class="text-xs text-slate-400">Generá códigos personales por 30 días sincronizados en Firestore.</p>
+            <p class="text-xs text-slate-400">Activá cuentas por UID después de verificar el pago.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <input id="newSubName" type="text" placeholder="Nombre / Transporte" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white" />
             <input id="newSubPlate" type="text" placeholder="Patente (ej: AB 123 CD)" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white uppercase" />
-            <input id="newSubCode" type="text" placeholder="Código (ej: GOMEZ-123)" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white uppercase" />
+            <input id="newSubCode" type="text" placeholder="UID de Firebase" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white" />
             <button onclick="addSubscriber()" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
               + Alta 30 Días
             </button>
@@ -736,7 +713,7 @@
                 <tr class="border-b border-slate-800 text-slate-400">
                   <th class="py-2 px-2">Cliente / Transporte</th>
                   <th class="py-2 px-2">Patente</th>
-                  <th class="py-2 px-2">Código</th>
+                  <th class="py-2 px-2">UID</th>
                   <th class="py-2 px-2">Vencimiento</th>
                   <th class="py-2 px-2 text-right">Acciones</th>
                 </tr>
@@ -757,6 +734,7 @@
       onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     const firebaseConfig = {
       apiKey: "AIzaSyCE_OgmgE79XsOLmMoUMq-xrd8qh7AJ6MI",
       authDomain: "balanza-el-mingo.firebaseapp.com",
@@ -775,7 +753,11 @@
     const fmtInt = (v) => Math.round(Number(v) || 0).toLocaleString('es-AR');
     const fmtDec = (v, d = 1) => (Number(v) || 0).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-    const ADMIN_KEY = 'ADMIN-2026';
+    const ADMIN_UID = '1FC5SyQ7ZbVmsBn22XI3E6L6E0X2';
+    const auth = getAuth(app);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let stopSubs = null, stopLicense = null;
+    let authGeneration = 0;
 
     const defaultNotices = [
       {
@@ -826,38 +808,23 @@
       annualKm: 60000
     };
 
-    const defaultSubscribers = [
-      {
-        id: 'demo-sub',
-        name: 'Transporte Demo',
-        plate: 'AB 123 CD',
-        code: 'DEMO-2026',
-        expires: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
-      }
-    ];
-
-    let notices = JSON.parse(localStorage.getItem('bm_notices')) || defaultNotices;
-    let refPrices = JSON.parse(localStorage.getItem('fc_ref_prices')) || defaultRefPrices;
-    let userParams = JSON.parse(localStorage.getItem('fc_user_params')) || defaultParams;
-    let subscribers = JSON.parse(localStorage.getItem('fc_subscribers')) || defaultSubscribers;
-    let tripHistory = JSON.parse(localStorage.getItem('fc_history')) || [];
-    let currentSession = JSON.parse(localStorage.getItem('fc_session')) || null;
+    let notices = defaultNotices;
+    let refPrices = {...defaultRefPrices};
+    let userParams = {...defaultParams};
+    let subscribers = [];
+    let tripHistory = [];
+    let currentSession = null;
     let rateMode = 'ton';
     let lastCalc = {};
-    let deviceId = localStorage.getItem('fc_device_id');
-    if (!deviceId) {
-      deviceId = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
-      localStorage.setItem('fc_device_id', deviceId);
-    }
+    localStorage.removeItem('fc_session');
+    localStorage.removeItem('fc_subscribers');
 
     // ==================== SINCRONIZACIÓN FIRESTORE ====================
     async function initFirestoreListeners() {
       try {
         const pricingRef = doc(db, 'config', 'pricing');
         const pricingSnap = await getDoc(pricingRef);
-        if (!pricingSnap.exists()) {
-          await setDoc(pricingRef, defaultRefPrices);
-        }
+  
 
         onSnapshot(pricingRef, (snap) => {
           if (snap.exists()) {
@@ -877,13 +844,6 @@
           renderNotices();
         });
 
-        onSnapshot(collection(db, 'subscribers'), (snap) => {
-          if (!snap.empty) {
-            subscribers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-            renderSubscribers();
-          }
-        });
       } catch (err) {
         console.warn('Firestore en modo respaldo local:', err);
         renderNotices();
@@ -920,18 +880,18 @@
       if (!grid) return;
       const isAdmin = currentSession && currentSession.role === 'admin';
       grid.innerHTML = notices.map((n) => {
-        const waText = encodeURIComponent(`*Balanza El Mingo - ${n.title}*\n${n.body}\nRuta 65 Km 391,3 - Laguna Alsina`);
+        const waText = encodeURIComponent(`*Balanza El Mingo - ${esc(n.title)}*\n${esc(n.body)}\nRuta 65 Km 391,3 - Laguna Alsina`);
         return `
           <article class="panel-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/15 text-sky-400 border border-sky-500/30">
-                  ${n.tag}
+                  ${esc(n.tag)}
                 </span>
-                <span class="text-[11px] text-slate-400">${n.date || ''}</span>
+                <span class="text-[11px] text-slate-400">${esc(n.date || '')}</span>
               </div>
-              <h3 class="text-base font-extrabold text-white leading-snug">${n.title}</h3>
-              <p class="text-xs text-slate-300 leading-relaxed">${n.body}</p>
+              <h3 class="text-base font-extrabold text-white leading-snug">${esc(n.title)}</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">${esc(n.body)}</p>
             </div>
             <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
               <a
@@ -989,74 +949,74 @@
     };
 
     // ==================== AUTENTICACIÓN ====================
-    window.quickLogin = function (code) {
-      document.getElementById('accessCodeInput').value = code;
-      handleLogin();
+    function authMessage(message) {
+      const el = document.getElementById('authError');
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+    function credentials() {
+      return [document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value];
+    }
+    window.handleLogin = async () => {
+      try { await signInWithEmailAndPassword(auth, ...credentials()); }
+      catch { authMessage('No se pudo ingresar. Revisá tus datos.'); }
     };
-
-    window.handleLogin = async function () {
-      const raw = document.getElementById('accessCodeInput').value.trim().toUpperCase();
-      const errEl = document.getElementById('authError');
-      errEl.classList.add('hidden');
-
-      if (!raw) {
-        errEl.textContent = 'Ingresá tu código de suscriptor o clave de administrador.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      if (raw === ADMIN_KEY) {
-        currentSession = { role: 'admin', name: 'Administrador Balanza El Mingo', plate: 'ADMIN', code: ADMIN_KEY, expires: '2099-12-31' };
-        localStorage.setItem('fc_session', JSON.stringify(currentSession));
-        initApp();
-        return;
-      }
-
-      const sub = subscribers.find(s => (s.code || '').toUpperCase() === raw);
-      if (!sub) {
-        errEl.textContent = 'Código no encontrado. Pedí tu suscripción ($10.000/mes) en Balanza El Mingo.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const today = new Date().toISOString().slice(0, 10);
-      if (sub.expires < today) {
-        errEl.textContent = `Tu suscripción (${sub.code}) venció el ${sub.expires}. Renovala por $10.000/mes.`;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      // Bloqueo a 1 solo celular (excepto el código de prueba DEMO-2026)
-      if (sub.code !== 'DEMO-2026') {
-        if (sub.deviceId && sub.deviceId !== deviceId) {
-          errEl.textContent = 'Este código ya está vinculado a otro celular. Si cambiaste de teléfono, pedí liberar tu acceso en Balanza El Mingo.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        if (!sub.deviceId) {
-          sub.deviceId = deviceId;
-          try {
-            if (sub.id) {
-              await setDoc(doc(db, 'subscribers', String(sub.id)), { deviceId }, { merge: true });
-            }
-          } catch (e) {
-            localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-          }
-        }
-      }
-
-      currentSession = { role: 'user', ...sub };
-      localStorage.setItem('fc_session', JSON.stringify(currentSession));
-      initApp();
+    window.registerAccount = async () => {
+      try { await createUserWithEmailAndPassword(auth, ...credentials()); }
+      catch { authMessage('No se pudo crear la cuenta. Usá un correo válido y una contraseña segura.'); }
     };
-
-    window.logout = function () {
-      currentSession = null;
-      localStorage.removeItem('fc_session');
+    window.resetPassword = async () => {
+      try { await sendPasswordResetEmail(auth, credentials()[0]); authMessage('Si existe la cuenta, recibirás instrucciones por correo.'); }
+      catch { authMessage('No se pudo procesar la solicitud.'); }
+    };
+    function hideSession() {
+      currentSession = null; subscribers = []; tripHistory = []; userParams = {...defaultParams}; lastCalc = {};
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
-      renderNotices();
-    };
+      renderSubscribers(); renderHistory(); renderNotices();
+    }
+    window.logout = async () => { await signOut(auth); };
+    onAuthStateChanged(auth, user => {
+      const generation = ++authGeneration;
+      if (stopSubs) stopSubs(); if (stopLicense) stopLicense();
+      stopSubs = stopLicense = null;
+      hideSession();
+      if (!user) return;
+      document.getElementById('loginPassword').value = '';
+      const activate = async (role, license) => {
+        try {
+          const snap = await getDoc(doc(db,'accounts',user.uid));
+          if (generation !== authGeneration) return;
+          const data = snap.data() || {};
+          userParams = {...defaultParams,...(data.params || {})};
+          tripHistory = Array.isArray(data.history) ? data.history : [];
+          currentSession = {uid:user.uid, role, name:user.email, plate:'', expires:license?.expires || ''};
+          initApp(); switchTab('cotizador');
+        } catch { hideSession(); authMessage('No se pudo cargar la cuenta.'); }
+      };
+      if (user.uid === ADMIN_UID) {
+        activate('admin');
+        stopSubs = onSnapshot(collection(db,'subscribers'), snap => {
+          subscribers = snap.docs.map(d=>({...d.data(),id:d.id})).filter(d=>d.id !== 'demo-sub');
+          renderSubscribers();
+        },()=>authMessage('No se pudieron cargar suscripciones.'));
+      } else {
+        stopLicense = onSnapshot(doc(db,'subscribers',user.uid), snap => {
+          const license = snap.data();
+          if (!license || !license.expiresAt || license.expiresAt.toMillis() <= Date.now()) {
+            ++authGeneration; hideSession(); authMessage('Suscripción pendiente o vencida. Tu identificador para activar: '+user.uid);
+            return;
+          }
+          // Reautenticación al renovar una licencia pendiente.
+          if (generation !== authGeneration) { authMessage('Suscripción actualizada. Cerrá sesión y volvé a ingresar.'); return; }
+          activate('user',license);
+        },()=>authMessage('No se pudo verificar la suscripción.'));
+      }
+    });
+    async function saveAccount(field,value) {
+      if (!currentSession || auth.currentUser?.uid !== currentSession.uid) throw Error('Sesión inválida');
+      await setDoc(doc(db,'accounts',currentSession.uid),{[field]:value},{merge:true});
+    }
 
     function initApp() {
       document.getElementById('authScreen').classList.add('hidden');
@@ -1081,6 +1041,7 @@
     }
 
     window.switchTab = function (tabName) {
+      if (!currentSession || (tabName === 'admin' && currentSession.role !== 'admin')) return;
       ['cotizador', 'parametros', 'historial', 'admin'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
         const btn = document.getElementById('tab-' + t);
@@ -1148,7 +1109,7 @@
       userParams.annualMaint = parseFloat(document.getElementById('pAnnualMaint').value) || 0;
       userParams.annualKm = parseFloat(document.getElementById('pAnnualKm').value) || 1;
 
-      localStorage.setItem('fc_user_params', JSON.stringify(userParams));
+      saveAccount('params',userParams).catch(()=>alert('No se guardaron los parámetros en la nube.'));
       loadParamsIntoForm();
       calculateTrip();
     };
@@ -1264,9 +1225,9 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
-    window.saveTripToHistory = function () {
+    window.saveTripToHistory = async function () {
       tripHistory.unshift({ ...lastCalc });
-      localStorage.setItem('fc_history', JSON.stringify(tripHistory));
+      try { await saveAccount('history',tripHistory); } catch { tripHistory.shift(); alert('No se guardó el viaje.'); return; }
       renderHistory();
       const toast = document.getElementById('saveToast');
       toast.classList.remove('hidden');
@@ -1281,8 +1242,8 @@
       }
       tbody.innerHTML = tripHistory.map(t => `
         <tr>
-          <td class="py-2 px-2 text-slate-400">${t.date}</td>
-          <td class="py-2 px-2 font-semibold text-white">${t.route}</td>
+          <td class="py-2 px-2 text-slate-400">${esc(t.date)}</td>
+          <td class="py-2 px-2 font-semibold text-white">${esc(t.route)}</td>
           <td class="py-2 px-2 text-right text-slate-300">${fmtInt(t.totalKm)}</td>
           <td class="py-2 px-2 text-right text-white">${fmtMoney(t.gross)}</td>
           <td class="py-2 px-2 text-right text-rose-400">${fmtMoney(t.totalCost)}</td>
@@ -1291,9 +1252,8 @@
       `).join('');
     }
 
-    window.clearHistory = function () {
-      tripHistory = [];
-      localStorage.setItem('fc_history', JSON.stringify(tripHistory));
+    window.clearHistory = async function () {
+      try { await saveAccount('history',[]); tripHistory = []; } catch { alert('No se pudo borrar el historial.'); return; }
       renderHistory();
     };
 
@@ -1334,94 +1294,33 @@
       setTimeout(() => toast.classList.add('hidden'), 2500);
     };
 
-    window.addSubscriber = async function () {
+    window.addSubscriber = async () => {
+      if (currentSession?.role !== 'admin') return;
+      const id = document.getElementById('newSubCode').value.trim();
       const name = document.getElementById('newSubName').value.trim();
-      const plate = document.getElementById('newSubPlate').value.trim().toUpperCase();
-      const code = document.getElementById('newSubCode').value.trim().toUpperCase();
-      if (!name || !plate || !code) return;
-
-      const expires = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-      const subData = { name, plate, code, expires };
-
+      const plate = document.getElementById('newSubPlate').value.trim();
+      if (!/^[A-Za-z0-9_-]{20,128}$/.test(id) || !name) return alert('Ingresá el UID y nombre del cliente.');
       try {
-        await addDoc(collection(db, 'subscribers'), subData);
-      } catch (e) {
-        subscribers.unshift({ id: String(Date.now()), ...subData });
-        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-        renderSubscribers();
-      }
-
-      document.getElementById('newSubName').value = '';
-      document.getElementById('newSubPlate').value = '';
-      document.getElementById('newSubCode').value = '';
+        const ref = doc(db,'subscribers',id);
+        if ((await getDoc(ref)).exists()) return alert('La cuenta ya existe. Usá renovar.');
+        const expiresAt = new Date(Date.now()+30*86400000);
+        await setDoc(ref,{name,plate,expiresAt,expires:expiresAt.toISOString().slice(0,10)});
+      } catch { alert('No se pudo activar la cuenta.'); }
     };
-
-    window.renewSubscriber = async function (idx) {
-      const sub = subscribers[idx];
-      if (!sub) return;
-      const base = Math.max(Date.now(), new Date(sub.expires).getTime());
-      const newExpires = new Date(base + 30 * 86400000).toISOString().slice(0, 10);
-      sub.expires = newExpires;
-
-      try {
-        if (sub.id) {
-          await setDoc(doc(db, 'subscribers', String(sub.id)), { expires: newExpires }, { merge: true });
-        }
-      } catch (e) {
-        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-        renderSubscribers();
-      }
+    window.renewSubscriber = async idx => {
+      const sub = subscribers[idx]; if (!sub || currentSession?.role !== 'admin') return;
+      const expiresAt = new Date(Math.max(Date.now(),sub.expiresAt?.toMillis() || 0)+30*86400000);
+      try { await setDoc(doc(db,'subscribers',sub.id),{expiresAt,expires:expiresAt.toISOString().slice(0,10)},{merge:true}); }
+      catch { alert('No se pudo renovar.'); }
     };
-
-    window.removeSubscriber = async function (idx) {
-      const sub = subscribers[idx];
-      if (!sub) return;
-      try {
-        if (sub.id) {
-          await deleteDoc(doc(db, 'subscribers', String(sub.id)));
-        }
-      } catch (e) {
-        subscribers.splice(idx, 1);
-        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-        renderSubscribers();
-      }
+    window.removeSubscriber = async idx => {
+      const sub = subscribers[idx]; if (!sub || currentSession?.role !== 'admin' || !confirm('¿Dar de baja la suscripción?')) return;
+      try { await deleteDoc(doc(db,'subscribers',sub.id)); } catch { alert('No se pudo dar de baja.'); }
     };
-
-    window.resetSubscriberDevice = async function (idx) {
-      const sub = subscribers[idx];
-      if (!sub) return;
-      sub.deviceId = '';
-      try {
-        if (sub.id) {
-          await setDoc(doc(db, 'subscribers', String(sub.id)), { deviceId: '' }, { merge: true });
-        }
-      } catch (e) {
-        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-        renderSubscribers();
-      }
-    };
-
     function renderSubscribers() {
       const tbody = document.getElementById('subscribersTableBody');
       if (!tbody) return;
-      tbody.innerHTML = subscribers.map((s, idx) => `
-        <tr>
-          <td class="py-2 px-2 font-semibold text-white">
-            ${s.name}
-            <span class="block text-[10px] font-normal ${s.deviceId ? 'text-sky-400' : 'text-slate-500'}">
-              ${s.deviceId ? '📱 Celular vinculado' : 'Sin vincular'}
-            </span>
-          </td>
-          <td class="py-2 px-2 text-slate-300">${s.plate}</td>
-          <td class="py-2 px-2 font-mono text-sky-400 font-bold">${s.code}</td>
-          <td class="py-2 px-2 text-slate-300">${s.expires}</td>
-          <td class="py-2 px-2 text-right space-x-2">
-            ${s.deviceId ? `<button onclick="resetSubscriberDevice(${idx})" class="text-amber-400 hover:underline font-semibold">Liberar Celu</button>` : ''}
-            <button onclick="renewSubscriber(${idx})" class="text-emerald-400 hover:underline font-semibold">+30d</button>
-            <button onclick="removeSubscriber(${idx})" class="text-rose-400 hover:underline font-semibold">Baja</button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = subscribers.map((s,i)=>'<tr><td class="p-2">'+esc(s.name)+'</td><td>'+esc(s.plate)+'</td><td>'+esc(s.id)+'</td><td>'+esc(s.expires)+'</td><td><button onclick="renewSubscriber('+i+')">+30d</button> · <button onclick="removeSubscriber('+i+')">Baja</button></td></tr>').join('');
     }
 
     // Arranque inicial
