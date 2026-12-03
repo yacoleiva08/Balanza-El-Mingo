@@ -399,6 +399,7 @@
           Historial Viajes
         </button>
         <button onclick="switchTab('flota')" id="tab-flota" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 whitespace-nowrap">Mi flota</button>
+        <button onclick="switchTab('finanzas')" id="tab-finanzas" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 whitespace-nowrap">Finanzas</button>
         <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn hidden px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-sky-400 hover:text-white whitespace-nowrap">
           Panel Admin (Balanza)
         </button>
@@ -672,6 +673,26 @@
           <div id="fleetDrivers" class="space-y-2"></div>
         </div>
       </div>
+      <div id="view-finanzas" class="hidden space-y-5">
+        <div class="panel-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">Registrar movimiento</h3>
+          <select id="finTruck" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700"></select>
+          <input id="finDate" type="date" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <select id="finKind" onchange="renderFinanceFields()" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700"><option value="ingreso">Ingreso por flete</option><option value="combustible">Combustible</option><option value="mantenimiento">Mantenimiento</option><option value="gasto">Otro gasto</option></select>
+          <input id="finLiters" type="number" min="0" step="0.01" placeholder="Litros cargados" class="hidden w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <input id="finAmount" type="number" min="0" step="0.01" placeholder="Importe total en pesos" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <input id="finNote" maxlength="160" placeholder="Detalle del movimiento" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <button onclick="addFinance()" class="bg-sky-500 text-black font-bold rounded-xl p-3">Guardar movimiento</button>
+        </div>
+        <div class="panel-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">Resumen mensual</h3>
+          <input id="finMonth" type="month" onchange="renderFinance()" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <select id="finFilter" onchange="renderFinance()" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700"></select>
+          <div id="finSummary" class="grid grid-cols-2 gap-3 text-sm"></div>
+          <p class="text-xs text-slate-400">Resultado de ingresos y gastos registrados; no incluye costos no cargados ni equivale a utilidad contable. Los viajes cotizados no se contabilizan automáticamente.</p>
+          <div id="finRows" class="space-y-2"></div>
+        </div>
+      </div>
       <div id="view-admin" class="hidden space-y-5">
         <div class="panel-card rounded-2xl p-5 border-sky-500/40 space-y-4">
           <div>
@@ -838,6 +859,7 @@
     let tripHistory = [];
     let currentSession = null;
     let fleet = {type:'particular',name:'',trucks:[],drivers:[]};
+    let finance = [], financeBusy = false;
     let rateMode = 'ton';
     let lastCalc = {};
     localStorage.removeItem('fc_session');
@@ -994,6 +1016,7 @@
       catch { authMessage('No se pudo procesar la solicitud.'); }
     };
     function hideSession() {
+      finance = [];
       fleet = {type:'particular',name:'',trucks:[],drivers:[]};
       currentSession = null; subscribers = []; tripHistory = []; userParams = {...defaultParams}; lastCalc = {};
       document.getElementById('appScreen').classList.add('hidden');
@@ -1013,6 +1036,7 @@
           const snap = await getDoc(doc(db,'accounts',user.uid));
           if (generation !== authGeneration) return;
           const data = snap.data() || {};
+          finance = Array.isArray(data.finance) ? data.finance : [];
           fleet = {type:'particular',name:'',trucks:[],drivers:[],...(data.fleet || {})};
           userParams = {...defaultParams,...(data.params || {})};
           tripHistory = Array.isArray(data.history) ? data.history : [];
@@ -1084,6 +1108,42 @@
         });
       }
     }
+    const localDay = () => new Date().toLocaleDateString('sv-SE',{timeZone:'America/Argentina/Buenos_Aires'});
+    window.renderFinanceFields = () => document.getElementById('finLiters').classList.toggle('hidden',document.getElementById('finKind').value!=='combustible');
+    async function persistFinance(next) {
+      if (!currentSession || financeBusy) return;
+      financeBusy = true;
+      const uid = currentSession.uid;
+      try { await saveAccount('finance',next); if(currentSession?.uid===uid){finance=next;renderFinance();} }
+      catch { alert('No se pudo guardar el movimiento.'); }
+      finally { financeBusy=false; }
+    }
+    window.addFinance = () => {
+      const plate=document.getElementById('finTruck').value, date=document.getElementById('finDate').value, kind=document.getElementById('finKind').value;
+      const amount=Number(document.getElementById('finAmount').value), liters=kind==='combustible'?Number(document.getElementById('finLiters').value):0;
+      const note=document.getElementById('finNote').value.trim();
+      if(!fleet.trucks.some(t=>t.plate===plate)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!['ingreso','combustible','mantenimiento','gasto'].includes(kind)||!Number.isFinite(amount)||amount<=0||amount>1e12||(kind==='combustible'&&(!Number.isFinite(liters)||liters<=0))) return alert('Completá camión, fecha, importe y litros cuando corresponda.');
+      if(finance.length>=500) return alert('Límite inicial de 500 movimientos. Contactá al administrador.');
+      persistFinance([...finance,{id:crypto.randomUUID(),plate,date,kind,amount,liters,note}]);
+    };
+    window.removeFinance = id => {if(confirm('¿Eliminar este movimiento?')) persistFinance(finance.filter(x=>x.id!==id));};
+    window.renderFinance = function(){
+      const month=document.getElementById('finMonth'),date=document.getElementById('finDate');
+      if(!month.value) month.value=localDay().slice(0,7); if(!date.value) date.value=localDay();
+      const truck=document.getElementById('finTruck'),filter=document.getElementById('finFilter');
+      const fill=(el,values,all)=>{const prev=el.value;el.replaceChildren();if(all)el.add(new Option('Toda la flota',''));values.forEach(p=>el.add(new Option(p,p)));if([...el.options].some(o=>o.value===prev))el.value=prev;};
+      fill(truck,fleet.trucks.map(t=>t.plate),false);fill(filter,[...new Set([...fleet.trucks.map(t=>t.plate),...finance.map(x=>x.plate)])],true);
+      const rows=finance.filter(x=>x.date.startsWith(month.value)&&(!filter.value||x.plate===filter.value)).sort((a,b)=>b.date.localeCompare(a.date));
+      const sum=k=>rows.filter(x=>x.kind===k).reduce((n,x)=>n+Number(x.amount),0);
+      const income=sum('ingreso'),fuel=sum('combustible'),maint=sum('mantenimiento'),other=sum('gasto'),out=fuel+maint+other;
+      const summary=document.getElementById('finSummary');summary.replaceChildren();
+      for(const [label,value] of [['Ingresos',income],['Combustible',fuel],['Mantenimiento',maint],['Otros gastos',other],['Egresos',out],['Resultado registrado',income-out]]){
+        const el=document.createElement('div');el.className='bg-slate-900 rounded-xl p-3';el.textContent=label+': '+fmtMoney(value);summary.append(el);
+      }
+      const list=document.getElementById('finRows');list.replaceChildren();
+      rows.forEach(x=>{const row=document.createElement('div');row.className='flex justify-between gap-2 bg-slate-900 rounded-xl p-3 text-xs';const label=document.createElement('span');label.textContent=[x.date,x.plate,x.kind,fmtMoney(x.amount),x.liters?x.liters+' L':'',x.note].filter(Boolean).join(' · ');const b=document.createElement('button');b.textContent='Eliminar';b.className='text-rose-400';b.onclick=()=>removeFinance(x.id);row.append(label,b);list.append(row);});
+      renderFinanceFields();
+    };
     function initApp() {
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
@@ -1109,7 +1169,8 @@
     window.switchTab = function (tabName) {
       if (!currentSession || (tabName === 'admin' && currentSession.role !== 'admin')) return;
       if (tabName === 'flota') renderFleet();
-      ['cotizador', 'parametros', 'historial', 'flota', 'admin'].forEach(t => {
+      if (tabName === 'finanzas') renderFinance();
+      ['cotizador', 'parametros', 'historial', 'flota', 'finanzas', 'admin'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
         const btn = document.getElementById('tab-' + t);
         btn.className = 'tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 hover:text-white whitespace-nowrap';
