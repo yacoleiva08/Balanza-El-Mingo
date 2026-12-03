@@ -400,6 +400,7 @@
         </button>
         <button onclick="switchTab('flota')" id="tab-flota" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 whitespace-nowrap">Mi flota</button>
         <button onclick="switchTab('finanzas')" id="tab-finanzas" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 whitespace-nowrap">Finanzas</button>
+        <button onclick="switchTab('empresa')" id="tab-empresa" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400">Empresa</button>
         <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn hidden px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-sky-400 hover:text-white whitespace-nowrap">
           Panel Admin (Balanza)
         </button>
@@ -696,6 +697,22 @@
           <div id="finRows" class="space-y-2"></div>
         </div>
       </div>
+      <div id="view-empresa" class="hidden space-y-4">
+        <div class="panel-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold">Espacio empresarial (experimental)</h3>
+          <p class="text-xs">Compartí el identificador de empresa con tus empleados. Los datos particulares no se migran automáticamente.</p>
+          <p id="companyStatus" class="break-all text-sm"></p>
+          <input id="companyId" placeholder="Identificador del dueño" maxlength="128" class="w-full p-3 bg-black rounded-xl text-white">
+          <button onclick="openCompany()" class="p-3 bg-sky-500 text-black rounded-xl">Abrir empresa</button>
+          <button onclick="createCompany()" class="p-3 bg-sky-500 text-black rounded-xl">Crear mi empresa</button>
+          <div id="companyOwnerControls" class="hidden space-y-2">
+            <input id="employeeUid" placeholder="UID del empleado" maxlength="128" class="w-full p-3 bg-black rounded-xl text-white">
+            <select id="employeeRole" class="w-full p-3 bg-black rounded-xl text-white"><option value="operator">Operador</option><option value="reader">Lector</option></select>
+            <button onclick="saveEmployee()" class="p-3 bg-sky-500 text-black rounded-xl">Asignar permiso</button>
+            <div id="employeeList"></div>
+          </div>
+        </div>
+      </div>
       <div id="view-admin" class="hidden space-y-5">
         <div class="panel-card rounded-2xl p-5 border-sky-500/40 space-y-4">
           <div>
@@ -776,7 +793,7 @@
   <!-- ==================== FIREBASE FIRESTORE + LÓGICA ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
+    import { getDocs,
       getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc,
       onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -1019,6 +1036,7 @@
       catch { authMessage('No se pudo procesar la solicitud.'); }
     };
     function hideSession() {
+      companyContext = null; document.getElementById('employeeList').replaceChildren(); document.getElementById('companyOwnerControls').classList.add('hidden'); document.getElementById('companyStatus').textContent='';
       finance = [];
       fleet = {type:'particular',name:'',trucks:[],drivers:[]};
       currentSession = null; subscribers = []; tripHistory = []; userParams = {...defaultParams}; lastCalc = {};
@@ -1174,6 +1192,46 @@
       rows.forEach(x=>{const row=document.createElement('div');row.className='flex justify-between gap-2 bg-slate-900 rounded-xl p-3 text-xs';const label=document.createElement('span');label.textContent=[x.date,x.plate,x.kind,fmtMoney(x.amount),x.liters?x.liters+' L':'',x.note].filter(Boolean).join(' · ');const b=document.createElement('button');b.textContent='Eliminar';b.className='text-rose-400';b.onclick=()=>removeFinance(x.id);row.append(label,b);list.append(row);});
       renderFinanceFields();
     };
+    let companyContext = null;
+    const validCompanyId = id => /^[A-Za-z0-9_-]{1,128}$/.test(id);
+    window.createCompany = async () => {
+      const uid=auth.currentUser?.uid;
+      if(!uid || !currentSession || fleet.type!=='empresa') return alert('Guardá primero un perfil de empresa.');
+      try {
+        const ref=doc(db,'companies',uid);
+        if(!(await getDoc(ref)).exists()) await setDoc(ref,{name:fleet.name});
+        document.getElementById('companyId').value=uid;
+        await openCompany();
+      } catch { alert('No se pudo crear la empresa.'); }
+    };
+    window.openCompany = async () => {
+      const uid=auth.currentUser?.uid, id=document.getElementById('companyId').value.trim();
+      if(!uid||!validCompanyId(id)) return alert('Identificador inválido.');
+      companyContext=null;
+      document.getElementById('companyOwnerControls').classList.add('hidden');
+      document.getElementById('employeeList').replaceChildren();
+      try {
+        const snap=await getDoc(doc(db,'companies',id));
+        if(!snap.exists()||auth.currentUser?.uid!==uid) return;
+        const role=uid===id?'owner':(await getDoc(doc(db,'companies',id,'members',uid))).data()?.role;
+        if(!['owner','operator','reader'].includes(role)||auth.currentUser?.uid!==uid) return;
+        companyContext={id,uid,role};
+        document.getElementById('companyStatus').textContent=(snap.data().name||'Empresa')+' · '+id+' · '+role;
+        if(role==='owner'){document.getElementById('companyOwnerControls').classList.remove('hidden');await refreshEmployees();}
+      } catch { alert('Empresa no disponible o sin permiso.'); }
+    };
+    async function refreshEmployees(){
+      const ctx=companyContext;if(!ctx||ctx.role!=='owner')return;
+      const snap=await getDocs(collection(db,'companies',ctx.id,'members'));
+      if(companyContext!==ctx)return;
+      const list=document.getElementById('employeeList');list.replaceChildren();
+      snap.forEach(d=>{const row=document.createElement('div');row.className='flex gap-2 justify-between text-xs p-2';const label=document.createElement('span');label.textContent=d.id+' · '+d.data().role;const b=document.createElement('button');b.textContent='Revocar';b.onclick=async()=>{if(companyContext!==ctx||!confirm('¿Revocar acceso?'))return;try{await deleteDoc(doc(db,'companies',ctx.id,'members',d.id));await refreshEmployees();}catch{alert('No se pudo revocar.');}};row.append(label,b);list.append(row);});
+    }
+    window.saveEmployee=async()=>{
+      const ctx=companyContext,uid=document.getElementById('employeeUid').value.trim(),role=document.getElementById('employeeRole').value;
+      if(!ctx||ctx.role!=='owner'||ctx.uid!==auth.currentUser?.uid||!validCompanyId(uid)||uid===ctx.id||!['operator','reader'].includes(role))return alert('Datos inválidos.');
+      try{await setDoc(doc(db,'companies',ctx.id,'members',uid),{role});await refreshEmployees();}catch{alert('No se pudo asignar el permiso.');}
+    };
     function initApp() {
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
@@ -1200,7 +1258,7 @@
       if (!currentSession || (tabName === 'admin' && currentSession.role !== 'admin')) return;
       if (tabName === 'flota') renderFleet();
       if (tabName === 'finanzas') renderFinance();
-      ['cotizador', 'parametros', 'historial', 'flota', 'finanzas', 'admin'].forEach(t => {
+      ['cotizador', 'parametros', 'historial', 'flota', 'finanzas', 'empresa', 'admin'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
         const btn = document.getElementById('tab-' + t);
         btn.className = 'tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 hover:text-white whitespace-nowrap';
