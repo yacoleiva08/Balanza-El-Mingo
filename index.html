@@ -433,7 +433,7 @@
             <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
             <div>
               <p class="text-xs font-bold text-white">
-                Gasoil aplicado: <span id="bannerGasoil" class="text-sky-400">$ 1.250,00 / L</span>
+                Gasoil aplicado: <span id="bannerGasoil" class="text-sky-400">$ 2.350,00 / L</span>
                 <span id="bannerPriceMode" class="ml-1 text-[11px] font-normal text-slate-400">(Referencia Balanza El Mingo)</span>
               </p>
               <p class="text-[11px] text-slate-400" id="bannerLastUpdate">Actualizado: Hoy</p>
@@ -486,23 +486,23 @@
               </div>
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Tarifa ($ / tn)</label>
-                <input id="ratePerTon" type="number" value="32000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+                <input id="ratePerTon" type="number" value="70000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
               </div>
             </div>
 
             <div id="fixedInputs" class="hidden">
               <label class="block text-xs text-slate-400 mb-1">Tarifa Fija Total ($)</label>
-              <input id="fixedRate" type="number" value="950000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+              <input id="fixedRate" type="number" value="2000000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Peajes ($)</label>
-                <input id="tolls" type="number" value="18000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+                <input id="tolls" type="number" value="25000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
               </div>
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Extras / Viáticos ($)</label>
-                <input id="extras" type="number" value="10000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+                <input id="extras" type="number" value="15000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
               </div>
             </div>
           </div>
@@ -805,24 +805,24 @@
     ];
 
     const defaultRefPrices = {
-      fuelPrice: 1250,
-      tirePrice: 480000,
+      fuelPrice: 2350,
+      tirePrice: 750000,
       updatedAt: new Date().toLocaleDateString('es-AR')
     };
 
     const defaultParams = {
       useRef: true,
-      fuelPrice: 1250,
+      fuelPrice: 2350,
       consLoaded: 38,
       consEmpty: 28,
-      tirePrice: 480000,
+      tirePrice: 750000,
       tireCount: 18,
       tireLife: 120000,
-      oilCost: 260000,
+      oilCost: 420000,
       oilInterval: 15000,
       driverPct: 18,
-      annualFixed: 2400000,
-      annualMaint: 3000000,
+      annualFixed: 4500000,
+      annualMaint: 5000000,
       annualKm: 60000
     };
 
