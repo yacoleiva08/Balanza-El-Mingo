@@ -313,6 +313,10 @@
       <div class="panel-card rounded-2xl p-6 space-y-4">
         <input id="loginEmail" type="email" autocomplete="email" placeholder="Correo electrónico" class="w-full p-3 rounded-xl bg-black border border-slate-700 text-white">
         <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña" class="w-full p-3 rounded-xl bg-black border border-slate-700 text-white">
+        <div id="companyJoin" class="hidden space-y-2">
+          <input id="joinCompanyId" placeholder="Identificador de empresa" maxlength="128" class="w-full p-3 rounded-xl bg-black text-white">
+          <button type="button" onclick="document.getElementById('companyId').value=document.getElementById('joinCompanyId').value;openCompany()" class="p-3 rounded-xl bg-sky-500 text-black">Ingresar a empresa</button>
+        </div>
         <p id="authError" class="hidden text-xs text-rose-400"></p>
         <button onclick="handleLogin()" class="w-full p-3 rounded-xl bg-sky-500 text-black font-bold">Ingresar</button>
         <button onclick="registerAccount()" class="w-full p-3 rounded-xl border border-sky-500 text-sky-400">Crear cuenta</button>
@@ -1036,7 +1040,9 @@
       catch { authMessage('No se pudo procesar la solicitud.'); }
     };
     function hideSession() {
+      if(companyUnsubscribe) companyUnsubscribe(); companyUnsubscribe=null;
       companyContext = null; document.getElementById('employeeList').replaceChildren(); document.getElementById('companyOwnerControls').classList.add('hidden'); document.getElementById('companyStatus').textContent='';
+      document.getElementById('companyJoin').classList.add('hidden');
       finance = [];
       fleet = {type:'particular',name:'',trucks:[],drivers:[]};
       currentSession = null; subscribers = []; tripHistory = []; userParams = {...defaultParams}; lastCalc = {};
@@ -1076,6 +1082,7 @@
           const license = snap.data();
           if (!license || !license.expiresAt || license.expiresAt.toMillis() <= Date.now()) {
             ++authGeneration; hideSession(); authMessage('Suscripción pendiente o vencida. Tu identificador para activar: '+user.uid);
+            document.getElementById('companyJoin').classList.remove('hidden');
             return;
           }
           // Reautenticación al renovar una licencia pendiente.
@@ -1086,7 +1093,10 @@
     });
     async function saveAccount(field,value) {
       if (!currentSession || auth.currentUser?.uid !== currentSession.uid) throw Error('Sesión inválida');
-      await setDoc(doc(db,'accounts',currentSession.uid),{[field]:value},{merge:true});
+      if(companyContext){
+        if(companyContext.role==='reader'||(companyContext.role==='operator'&&!['finance','history'].includes(field))) throw Error('Sin permiso');
+        await setDoc(doc(db,'companies',companyContext.id),{[field]:value},{merge:true});
+      } else await setDoc(doc(db,'accounts',currentSession.uid),{[field]:value},{merge:true});
     }
 
     let fleetBusy = false;
@@ -1193,6 +1203,7 @@
       renderFinanceFields();
     };
     let companyContext = null;
+    let companyUnsubscribe = null;
     const validCompanyId = id => /^[A-Za-z0-9_-]{1,128}$/.test(id);
     window.createCompany = async () => {
       const uid=auth.currentUser?.uid;
@@ -1207,6 +1218,7 @@
     window.openCompany = async () => {
       const uid=auth.currentUser?.uid, id=document.getElementById('companyId').value.trim();
       if(!uid||!validCompanyId(id)) return alert('Identificador inválido.');
+      if(companyUnsubscribe) companyUnsubscribe(); companyUnsubscribe=null;
       companyContext=null;
       document.getElementById('companyOwnerControls').classList.add('hidden');
       document.getElementById('employeeList').replaceChildren();
@@ -1215,7 +1227,20 @@
         if(!snap.exists()||auth.currentUser?.uid!==uid) return;
         const role=uid===id?'owner':(await getDoc(doc(db,'companies',id,'members',uid))).data()?.role;
         if(!['owner','operator','reader'].includes(role)||auth.currentUser?.uid!==uid) return;
+        if(companyUnsubscribe) companyUnsubscribe();
         companyContext={id,uid,role};
+        const ctx=companyContext;
+        const apply=data=>{
+          if(companyContext!==ctx||auth.currentUser?.uid!==uid)return;
+          fleet={type:'empresa',name:data.name||'',trucks:[],drivers:[],...(data.fleet||{})};
+          finance=Array.isArray(data.finance)?data.finance:[];
+          tripHistory=Array.isArray(data.history)?data.history:[];
+          userParams={...defaultParams,...(data.params||{})};
+          currentSession={uid,role:'user',name:auth.currentUser.email,plate:'',expires:''};
+          initApp();renderFleet();renderFinance();renderHistory();
+        };
+        apply(snap.data()); switchTab('empresa');
+        companyUnsubscribe=onSnapshot(doc(db,'companies',id),next=>{if(next.exists())apply(next.data());else hideSession();},()=>{hideSession();authMessage('Acceso empresarial no disponible.');});
         document.getElementById('companyStatus').textContent=(snap.data().name||'Empresa')+' · '+id+' · '+role;
         if(role==='owner'){document.getElementById('companyOwnerControls').classList.remove('hidden');await refreshEmployees();}
       } catch { alert('Empresa no disponible o sin permiso.'); }
