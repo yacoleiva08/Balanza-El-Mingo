@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balanza El Mingo | Pesaje Oficial y FleteCalc Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #05070c;
+      color: #f1f5f9;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .panel-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(9, 13, 22, 0.96) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .blue-glow {
+      box-shadow: 0 0 25px rgba(14, 165, 233, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500 selection:text-slate-950">
+
+  <!-- ==================== BARRA SUPERIOR INSTITUCIONAL ==================== -->
+  <header class="sticky top-0 z-40 bg-black/90 backdrop-blur-md border-b border-sky-500/25">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#inicio" onclick="showMainSite()" class="flex items-center gap-3 group">
+        <div class="h-11 w-auto flex items-center bg-black rounded-lg overflow-hidden border border-slate-800 px-1.5">
+          <img
+            src="./logo-balanza-el-mingo.jpg"
+            alt="Logo Balanza El Mingo"
+            class="h-9 w-auto object-contain"
+            onerror="this.style.display='none'; document.getElementById('fallbackLogoHeader').classList.remove('hidden');"
+          />
+          <div id="fallbackLogoHeader" class="hidden flex items-center gap-2 px-1">
+            <span class="w-2.5 h-6 rounded-sm bg-sky-500 inline-block"></span>
+            <span class="font-black italic tracking-tight text-white text-base">BALANZA <span class="text-sky-400">EL MINGO</span></span>
+          </div>
+        </div>
+        <div class="hidden sm:block">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-white">Balanza El Mingo</p>
+          <p class="text-[11px] text-slate-400">Ruta 65 Km 391,3 · Laguna Alsina</p>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto text-xs font-semibold">
+        <a href="#servicios" onclick="showMainSite()" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-900 transition">Servicios</a>
+        <a href="#avisos" onclick="showMainSite()" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-900 transition">Avisos</a>
+        <a href="#horarios" onclick="showMainSite()" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-900 transition">Horarios</a>
+        <a href="#ubicacion" onclick="showMainSite()" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-900 transition">Ubicación</a>
+        <button
+          onclick="openFleteCalc()"
+          class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold transition shadow-md shadow-sky-500/20 whitespace-nowrap"
+        >
+          FleteCalc Pro ($10.000/mes)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== SITIO INSTITUCIONAL BALANZA EL MINGO ==================== -->
+  <div id="mainSiteView">
+    <section id="inicio" class="relative overflow-hidden border-b border-slate-900 bg-gradient-to-b from-black via-slate-950 to-[#05070c]">
+      <div class="max-w-6xl mx-auto px-4 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+            Pesaje Oficial Verificado (Metrología Legal / INTI) · Laguna Alsina
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-black italic tracking-tight text-white leading-tight">
+            BALANZA <span class="text-sky-400">EL MINGO</span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+            Servicio de pesaje ágil y confiable sobre <strong class="text-white">Ruta 65 Km 391,3 (Laguna Alsina)</strong>, todos los días de <strong class="text-white">07:00 a 00:00 hs</strong>, con balanza verificada bajo normativas de <strong class="text-white">Metrología Legal / INTI</strong>. También contamos con servicio de grúa, impresión de carta de porte y chimango para trasbordo de cereales.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a
+              href="tel:2923444424"
+              class="px-5 py-3 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-extrabold text-xs sm:text-sm transition"
+            >
+              Llamar: 2923 44-4424
+            </a>
+            <a
+              href="https://wa.me/5492923444424?text=Hola%20Balanza%20El%20Mingo!%20Necesito%20consultar%20por%20un%20servicio."
+              target="_blank"
+              rel="noopener"
+              class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition"
+            >
+              WhatsApp: 2923 44-4424
+            </a>
+            <button
+              onclick="openFleteCalc()"
+              class="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm transition blue-glow"
+            >
+              Entrar a FleteCalc Pro →
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl bg-black border border-sky-500/30 p-4 shadow-2xl blue-glow">
+            <img
+              src="./logo-balanza-el-mingo.jpg"
+              alt="Balanza El Mingo - Ruta 65 Km 391,3"
+              class="w-full h-auto rounded-xl object-contain"
+              onerror="this.style.display='none'; document.getElementById('fallbackHeroLogo').classList.remove('hidden');"
+            />
+            <div id="fallbackHeroLogo" class="hidden py-10 px-4 text-center space-y-2">
+              <p class="text-2xl font-black italic text-white">BALANZA <span class="text-sky-400">EL MINGO</span></p>
+              <p class="text-xs text-slate-400">Colocá <code class="text-sky-300">logo-balanza-el-mingo.jpg</code> junto a este HTML para ver el logo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN DE SERVICIOS ==================== -->
+    <section id="servicios" class="max-w-6xl mx-auto px-4 pt-12 pb-4 space-y-6">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Soluciones Integrales en Ruta 65</span>
+        <h2 class="text-2xl font-extrabold text-white mt-1">Nuestros Servicios</h2>
+        <p class="text-xs text-slate-400 mt-1">Instrumento verificado en Metrología Legal / INTI y todo lo que necesitás en un solo lugar.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="panel-card rounded-2xl p-5 space-y-2.5">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/15 text-sky-400 border border-sky-500/30">
+            VERIFICADA · INTI
+          </span>
+          <h3 class="text-base font-extrabold text-white">Báscula para Camiones</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Balanza verificada bajo normativas de Metrología Legal / INTI para cereales, hacienda y cargas generales, con atención presencial y remota asistida por cámaras.
+          </p>
+        </div>
+
+        <div class="panel-card rounded-2xl p-5 space-y-2.5">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            AUXILIO Y MANIOBRAS
+          </span>
+          <h3 class="text-base font-extrabold text-white">Servicio de Grúa</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Asistencia con servicio de grúa para movimientos, auxilio y maniobras pesadas en la zona. Consultá disponibilidad al 2923 44-4424.
+          </p>
+        </div>
+
+        <div class="panel-card rounded-2xl p-5 space-y-2.5">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            DOCUMENTACIÓN
+          </span>
+          <h3 class="text-base font-extrabold text-white">Impresión de Carta de Porte</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Impresión rápida de Carta de Porte Electrónica y documentación de viaje al instante para que sigas ruta sin perder tiempo.
+          </p>
+        </div>
+
+        <div class="panel-card rounded-2xl p-5 space-y-2.5">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+            OPERATORIA CEREALERA
+          </span>
+          <h3 class="text-base font-extrabold text-white">Trasbordo con Chimango</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Disponemos de chimango para trasbordar cereales de forma ágil y segura ante excesos de peso, inconvenientes mecánicos o logística.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN DE AVISOS Y NOVEDADES ==================== -->
+    <section id="avisos" class="max-w-6xl mx-auto px-4 py-12 space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Cartelera Oficial en la Nube</span>
+          <h2 class="text-2xl font-extrabold text-white mt-1">Avisos y Novedades de la Balanza</h2>
+          <p class="text-xs text-slate-400 mt-1">Avisos ordenados y listos para compartir por WhatsApp sin fondos desprolijos.</p>
+        </div>
+        <button
+          onclick="openFleteCalc('admin')"
+          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-sky-400 transition"
+        >
+          + Publicar Aviso (Admin)
+        </button>
+      </div>
+
+      <div id="noticesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== BANNER PROMOCIONAL FLETCALC PRO ==================== -->
+    <section class="max-w-6xl mx-auto px-4 py-4">
+      <div class="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950/50 border border-sky-500/35 p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 blue-glow">
+        <div class="space-y-2.5 max-w-2xl">
+          <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+            HERRAMIENTA PARA CAMIONEROS Y FLETEROS
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+            FleteCalc <span class="text-sky-400">Pro</span> — Calculá tu viaje antes de arrancar
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Calculá en 30 segundos desde el celular el gasto real de <strong>gasoil (cargado y vacío), cubiertas, aceite, peajes, chofer y costos fijos</strong>, con precios de referencia actualizados por Balanza El Mingo.
+          </p>
+        </div>
+
+        <div class="w-full lg:w-auto flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
+          <div class="text-left lg:text-right">
+            <span class="text-3xl font-black text-white">$ 10.000</span>
+            <span class="text-xs text-slate-400 block">ARS / mes · Acceso personal</span>
+          </div>
+          <button
+            onclick="openFleteCalc()"
+            class="px-6 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition text-center"
+          >
+            Ingresar o Suscribirme
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HORARIOS Y UBICACIÓN ==================== -->
+    <section id="horarios" class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 panel-card rounded-2xl p-6 space-y-4">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Atención al Transporte</span>
+        <h3 class="text-xl font-extrabold text-white">Horarios y Operativa</h3>
+        <div class="divide-y divide-slate-800 text-xs sm:text-sm">
+          <div class="py-3 flex justify-between items-center gap-2">
+            <span class="text-slate-400">Atención General</span>
+            <span class="font-bold text-emerald-400 text-right">Todos los días de 07:00 a 00:00 hs</span>
+          </div>
+          <div class="py-3 flex justify-between items-center gap-2">
+            <span class="text-slate-400">Verificación Metrológica</span>
+            <span class="font-bold text-sky-400 text-right">Verificada · Metrología Legal / INTI</span>
+          </div>
+          <div class="py-3 flex justify-between items-center gap-2">
+            <span class="text-slate-400">Servicios en Planta</span>
+            <span class="font-bold text-white text-right">Pesaje, Grúa, Carta de Porte y Chimango</span>
+          </div>
+          <div class="py-3 flex justify-between items-center gap-2">
+            <span class="text-slate-400">Contacto Directo</span>
+            <a href="tel:2923444424" class="font-bold text-sky-400 hover:underline text-right">Llamar al 2923 44-4424</a>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Atendemos de lunes a domingo de <strong class="text-slate-200">07:00 a 00:00 hs</strong> con balanza verificada en Metrología Legal / INTI, monitoreo por cámaras y control remoto. Comunicate por teléfono o WhatsApp para coordinar pesaje, grúa, impresión de carta de porte o trasbordo con chimango.
+        </p>
+      </div>
+
+      <div id="ubicacion" class="lg:col-span-7 panel-card rounded-2xl p-6 space-y-4">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Cómo Llegar y Contacto</span>
+        <h3 class="text-xl font-extrabold text-white">Ubicación y Datos Directos</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-black/60 border border-slate-800">
+            <p class="text-slate-400">Dirección</p>
+            <p class="font-bold text-white mt-1">Ruta 65 Km 391,3</p>
+            <p class="text-slate-400 mt-0.5">Laguna Alsina, Buenos Aires</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-black/60 border border-slate-800">
+            <p class="text-slate-400">Teléfono / WhatsApp</p>
+            <a href="tel:2923444424" class="font-bold text-sky-400 hover:underline mt-1 block">2923 44-4424</a>
+            <p class="text-slate-400 mt-0.5">Todos los días 07:00 a 00:00 hs</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-black/60 border border-slate-800">
+            <p class="text-slate-400">Correo Electrónico</p>
+            <a href="mailto:balanzaelmingo@gmail.com" class="font-bold text-white hover:text-sky-400 mt-1 block break-all">balanzaelmingo@gmail.com</a>
+            <p class="text-slate-400 mt-0.5">Consultas y administración</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl overflow-hidden border border-slate-800 h-52 bg-slate-950">
+          <iframe
+            title="Ubicación Balanza El Mingo - Ruta 65 Km 391,3 Laguna Alsina"
+            class="w-full h-full border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=Laguna+Alsina,+Buenos+Aires,+Ruta+65&output=embed"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-slate-900 bg-black py-6 text-center text-xs text-slate-500">
+      <p>© 2026 <strong class="text-slate-300">Balanza El Mingo</strong> · Ruta 65 Km 391,3, Laguna Alsina · Todos los días de 07:00 a 00:00 hs · Tel: 2923444424</p>
+    </footer>
+  </div>
+
+  <!-- ==================== MÓDULO FLETCALC PRO ==================== -->
+  <div id="fleteCalcView" class="hidden min-h-screen bg-[#05070c]">
+    <div id="authScreen" class="max-w-md mx-auto px-4 py-10 space-y-6">
+      <button onclick="showMainSite()" class="text-xs font-semibold text-sky-400 hover:underline">
+        ← Volver a Balanza El Mingo
+      </button>
+
+      <div class="text-center space-y-1.5">
+        <h2 class="text-2xl sm:text-3xl font-black text-white">
+          FleteCalc <span class="text-sky-400">Pro</span>
+        </h2>
+        <p class="text-xs text-slate-400">
+          Servicio digital de <strong class="text-slate-200">Balanza El Mingo</strong> sincronizado en la nube.
+        </p>
+      </div>
+
+      <div class="panel-card rounded-2xl p-6 space-y-4">
+        <div>
+          <label for="accessCodeInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Código de Suscriptor o Clave Admin
+          </label>
+          <input
+            id="accessCodeInput"
+            type="text"
+            placeholder="Ej: DEMO-2026"
+            class="w-full px-4 py-3 rounded-xl bg-black border border-slate-700 text-white placeholder-slate-500 font-bold tracking-wider uppercase focus:outline-none focus:border-sky-500"
+          />
+          <p id="authError" class="hidden text-xs text-rose-400 mt-2 font-medium"></p>
+        </div>
+
+        <button
+          onclick="handleLogin()"
+          class="w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition"
+        >
+          Ingresar al Cotizador
+        </button>
+
+        <div class="pt-3 border-t border-slate-800">
+          <p class="text-[11px] text-slate-400 text-center mb-2">Accesos rápidos de prueba:</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="quickLogin('DEMO-2026')" class="py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200">
+              Probar Camionero
+            </button>
+            <button type="button" onclick="quickLogin('ADMIN-2026')" class="py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-xs font-semibold text-sky-400">
+              Probar Admin
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card rounded-2xl p-5 border-sky-500/35 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/15 text-sky-400 border border-sky-500/30">
+              ABONO MENSUAL
+            </span>
+            <h3 class="text-base font-bold text-white mt-1.5">Suscripción FleteCalc Pro</h3>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-black text-white">$ 10.000</div>
+            <div class="text-[11px] text-slate-400">ARS / mes</div>
+          </div>
+        </div>
+
+        <ul class="space-y-1.5 text-xs text-slate-300">
+          <li><span class="text-sky-400 font-bold">✓</span> Cálculo de costos por viaje (cargado + vacío)</li>
+          <li><span class="text-sky-400 font-bold">✓</span> Precios de gasoil y cubiertas actualizados en la nube</li>
+          <li><span class="text-sky-400 font-bold">✓</span> Historial de viajes y envío de cotización por WhatsApp</li>
+        </ul>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <a
+            href="https://wa.me/5492923444424?text=Hola%20Balanza%20El%20Mingo!%20Quiero%20suscribirme%20a%20FleteCalc%20Pro%20(%2410.000%2Fmes)."
+            target="_blank"
+            rel="noopener"
+            class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold text-center transition"
+          >
+            Pedir Alta por WhatsApp
+          </a>
+          <button
+            type="button"
+            onclick="document.getElementById('paymentInfoBox').classList.toggle('hidden')"
+            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold text-center transition"
+          >
+            Ver Alias de Pago
+          </button>
+        </div>
+
+        <div id="paymentInfoBox" class="hidden p-3 rounded-xl bg-black border border-slate-800 text-xs text-slate-300 space-y-1">
+          <p class="font-bold text-white">Suscripción Mensual: $ 10.000,00 ARS</p>
+          <p>Alias Transferencia / MP: <span class="text-sky-400 font-mono font-bold">yacoleiva</span></p>
+          <p class="text-[11px] text-slate-400">Mandá el comprobante al 2923 44-4424 con tu nombre y patente para activar tu código por 30 días.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="appScreen" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-5">
+      <div class="panel-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-white text-sm sm:text-base">FleteCalc <span class="text-sky-400">Pro</span></span>
+            <span id="userBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              ACTIVO
+            </span>
+          </div>
+          <p id="userHeaderInfo" class="text-xs text-slate-400 mt-0.5">Transporte Demo · Patente AB 123 CD</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="showMainSite()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300">
+            Web Balanza
+          </button>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/30 text-xs font-semibold text-rose-300">
+            Cerrar Sesión
+          </button>
+        </div>
+      </div>
+
+      <div class="flex gap-1.5 overflow-x-auto border-b border-slate-800 pb-1">
+        <button onclick="switchTab('cotizador')" id="tab-cotizador" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-bold bg-sky-500 text-slate-950 whitespace-nowrap">
+          Cotizador de Viaje
+        </button>
+        <button onclick="switchTab('parametros')" id="tab-parametros" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 hover:text-white whitespace-nowrap">
+          Parámetros Equipo
+        </button>
+        <button onclick="switchTab('historial')" id="tab-historial" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 hover:text-white whitespace-nowrap">
+          Historial Viajes
+        </button>
+        <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn hidden px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-sky-400 hover:text-white whitespace-nowrap">
+          Panel Admin (Balanza)
+        </button>
+      </div>
+
+      <!-- TAB: COTIZADOR -->
+      <div id="view-cotizador" class="space-y-5">
+        <div class="panel-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+            <div>
+              <p class="text-xs font-bold text-white">
+                Gasoil aplicado: <span id="bannerGasoil" class="text-sky-400">$ 2.350,00 / L</span>
+                <span id="bannerPriceMode" class="ml-1 text-[11px] font-normal text-slate-400">(Referencia Balanza El Mingo)</span>
+              </p>
+              <p class="text-[11px] text-slate-400" id="bannerLastUpdate">Actualizado: Hoy</p>
+            </div>
+          </div>
+          <button onclick="switchTab('parametros')" class="text-xs font-bold text-sky-400 hover:underline">
+            Configurar equipo / precios →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 panel-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">1. Datos del Viaje</h3>
+              <button onclick="resetTripInputs()" class="text-xs text-slate-400 hover:text-white">Limpiar</button>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Origen - Destino</label>
+              <input id="tripRoute" type="text" placeholder="Ej: Laguna Alsina - Bahía Blanca" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Km Cargados</label>
+                <input id="kmLoaded" type="number" value="450" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-sky-500/50 text-base font-bold text-white focus:outline-none focus:border-sky-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Km Vacíos / Retorno</label>
+                <input id="kmEmpty" type="number" value="150" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-sky-500/50 text-base font-bold text-white focus:outline-none focus:border-sky-400" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">Modalidad de Tarifa</label>
+              <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black border border-slate-800">
+                <button type="button" id="modeTonBtn" onclick="setRateMode('ton')" class="py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950">
+                  Por Tonelada
+                </button>
+                <button type="button" id="modeFixedBtn" onclick="setRateMode('fixed')" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">
+                  Tarifa Fija Total
+                </button>
+              </div>
+            </div>
+
+            <div id="tonInputs" class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Toneladas (tn)</label>
+                <input id="tons" type="number" value="29" step="0.1" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Tarifa ($ / tn)</label>
+                <input id="ratePerTon" type="number" value="70000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+              </div>
+            </div>
+
+            <div id="fixedInputs" class="hidden">
+              <label class="block text-xs text-slate-400 mb-1">Tarifa Fija Total ($)</label>
+              <input id="fixedRate" type="number" value="2000000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Peajes ($)</label>
+                <input id="tolls" type="number" value="25000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Extras / Viáticos ($)</label>
+                <input id="extras" type="number" value="15000" min="0" oninput="calculateTrip()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="panel-card rounded-2xl p-4">
+                <p class="text-[11px] font-bold uppercase text-slate-400">Ingreso Bruto Flete</p>
+                <p id="resGross" class="text-xl sm:text-2xl font-black text-white mt-1">$ 0,00</p>
+                <p id="resTotalKm" class="text-xs text-slate-400 mt-1">600 km totales</p>
+              </div>
+              <div class="panel-card rounded-2xl p-4">
+                <p class="text-[11px] font-bold uppercase text-slate-400">Costo Total Viaje</p>
+                <p id="resTotalCost" class="text-xl sm:text-2xl font-black text-rose-400 mt-1">$ 0,00</p>
+                <p id="resCostPerKm" class="text-xs text-slate-400 mt-1">$ 0,00 / km</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div id="netCard" class="rounded-2xl p-4 bg-emerald-950/40 border border-emerald-500/40">
+                <p class="text-[11px] font-bold uppercase text-emerald-400">Ganancia Neta Estimada</p>
+                <p id="resNet" class="text-2xl font-black text-white mt-1">$ 0,00</p>
+                <p id="resMargin" class="text-xs font-semibold text-emerald-300 mt-1">Margen: 0,0%</p>
+              </div>
+              <div class="rounded-2xl p-4 bg-slate-950 border border-sky-500/40">
+                <p class="text-[11px] font-bold uppercase text-sky-400">Mín. (+20% margen)</p>
+                <p id="resMinSuggested" class="text-2xl font-black text-white mt-1">$ 0,00</p>
+                <p id="resMinPerKm" class="text-xs text-slate-400 mt-1">$ 0,00 / km sugerido</p>
+              </div>
+            </div>
+
+            <div class="panel-card rounded-2xl p-5 space-y-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Desglose de Costos</h4>
+              <div class="divide-y divide-slate-800 text-xs">
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-400">Gasoil (<span id="resLiters">0</span> L)</span>
+                  <span id="costFuel" class="font-bold text-white">$ 0,00</span>
+                </div>
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-400">Cubiertas (desgaste por km)</span>
+                  <span id="costTires" class="font-bold text-white">$ 0,00</span>
+                </div>
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-400">Aceite y filtros</span>
+                  <span id="costOil" class="font-bold text-white">$ 0,00</span>
+                </div>
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-400">Comisión chofer (<span id="resDriverPct">18</span>%)</span>
+                  <span id="costDriver" class="font-bold text-white">$ 0,00</span>
+                </div>
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-400">Fijos anuales prorrateados</span>
+                  <span id="costFixedAnnual" class="font-bold text-white">$ 0,00</span>
+                </div>
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-400">Peajes y extras</span>
+                  <span id="costTollsExtras" class="font-bold text-white">$ 0,00</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button onclick="saveTripToHistory()" class="py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition">
+                  Guardar en Historial
+                </button>
+                <button onclick="shareQuoteWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                  Compartir por WhatsApp
+                </button>
+              </div>
+              <p id="saveToast" class="hidden text-center text-xs text-emerald-400 font-semibold">✓ Viaje guardado.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: PARÁMETROS -->
+      <div id="view-parametros" class="hidden panel-card rounded-2xl p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h3 class="text-base font-extrabold text-white">Parámetros del Equipo y Precios</h3>
+            <p class="text-xs text-slate-400">Ajustá consumos, ruedas y costos fijos de tu camión.</p>
+          </div>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer bg-black px-3.5 py-2 rounded-xl border border-slate-700">
+            <input id="useRefPrices" type="checkbox" checked onchange="toggleReferencePrices()" class="w-4 h-4 accent-sky-500" />
+            <span class="text-xs font-semibold text-white">Usar precios de referencia Balanza El Mingo</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Precio Gasoil ($ / L)</label>
+            <input id="pFuelPrice" type="number" step="0.01" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Consumo Cargado (L / 100 km)</label>
+            <input id="pConsLoaded" type="number" step="0.5" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Consumo Vacío (L / 100 km)</label>
+            <input id="pConsEmpty" type="number" step="0.5" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Valor 1 Cubierta Nueva ($)</label>
+            <input id="pTirePrice" type="number" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Cantidad de Ruedas</label>
+            <input id="pTireCount" type="number" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Vida Útil Cubierta (km)</label>
+            <input id="pTireLife" type="number" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Cambio Aceite y Filtros ($)</label>
+            <input id="pOilCost" type="number" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Intervalo Aceite (km)</label>
+            <input id="pOilInterval" type="number" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Comisión Chofer (%)</label>
+            <input id="pDriverPct" type="number" step="0.5" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Seguros + Patente + VTV Anual ($)</label>
+            <input id="pAnnualFixed" type="number" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Taller / Gomería / Varios Anual ($)</label>
+            <input id="pAnnualMaint" type="number" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Km Estimados por Año</label>
+            <input id="pAnnualKm" type="number" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: HISTORIAL -->
+      <div id="view-historial" class="hidden panel-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-white">Historial de Viajes Guardados</h3>
+            <p class="text-xs text-slate-400">Descargá tus viajes en formato Excel (CSV).</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="exportHistoryCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Exportar CSV</button>
+            <button onclick="clearHistory()" class="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 text-xs font-bold text-rose-300">Vaciar</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 px-2">Fecha</th>
+                <th class="py-2 px-2">Ruta</th>
+                <th class="py-2 px-2 text-right">Km</th>
+                <th class="py-2 px-2 text-right">Flete</th>
+                <th class="py-2 px-2 text-right">Costo</th>
+                <th class="py-2 px-2 text-right">Neto</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: PANEL ADMIN -->
+      <div id="view-admin" class="hidden space-y-5">
+        <div class="panel-card rounded-2xl p-5 border-sky-500/40 space-y-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase text-sky-400">Cartelera Web en Firestore</span>
+            <h3 class="text-base font-extrabold text-white">Publicar Nuevo Aviso (Reemplaza Estados de WhatsApp)</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <select id="noticeTag" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white">
+              <option value="OPERATIVA">OPERATIVA</option>
+              <option value="HORARIOS">HORARIOS</option>
+              <option value="AVISO IMPORTANTE">AVISO IMPORTANTE</option>
+              <option value="COSECHA">COSECHA</option>
+            </select>
+            <input id="noticeTitle" type="text" placeholder="Título del aviso (ej: Horario especial sábado)" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white" />
+          </div>
+          <textarea id="noticeBody" rows="2" placeholder="Escribí el mensaje claro para los transportistas..." class="w-full px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="addNotice()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition">
+              Publicar Aviso en la Nube
+            </button>
+            <span id="noticeToast" class="hidden text-xs text-emerald-400 font-semibold">✓ Aviso publicado en Firestore.</span>
+          </div>
+        </div>
+
+        <div class="panel-card rounded-2xl p-5 space-y-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase text-sky-400">Precios Globales en Firestore</span>
+            <h3 class="text-base font-extrabold text-white">Actualizar Gasoil y Cubiertas para Suscriptores</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Gasoil Referencia ($ / L)</label>
+              <input id="adminFuelPrice" type="number" step="0.01" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-sky-500/50 text-sm font-bold text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Cubierta Nueva Referencia ($)</label>
+              <input id="adminTirePrice" type="number" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-sky-500/50 text-sm font-bold text-white" />
+            </div>
+          </div>
+          <button onclick="updateGlobalPrices()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+            Actualizar Precios en Firestore
+          </button>
+          <p id="adminPriceToast" class="hidden text-xs text-emerald-400 font-semibold">✓ Precios actualizados en la nube.</p>
+        </div>
+
+        <div class="panel-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-white">Suscriptores Activos ($10.000 ARS / mes)</h3>
+            <p class="text-xs text-slate-400">Generá códigos personales por 30 días sincronizados en Firestore.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="newSubName" type="text" placeholder="Nombre / Transporte" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white" />
+            <input id="newSubPlate" type="text" placeholder="Patente (ej: AB 123 CD)" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white uppercase" />
+            <input id="newSubCode" type="text" placeholder="Código (ej: GOMEZ-123)" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white uppercase" />
+            <button onclick="addSubscriber()" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+              + Alta 30 Días
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2 px-2">Cliente / Transporte</th>
+                  <th class="py-2 px-2">Patente</th>
+                  <th class="py-2 px-2">Código</th>
+                  <th class="py-2 px-2">Vencimiento</th>
+                  <th class="py-2 px-2 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="subscribersTableBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE FIRESTORE + LÓGICA ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc,
+      onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCE_OgmgE79XsOLmMoUMq-xrd8qh7AJ6MI",
+      authDomain: "balanza-el-mingo.firebaseapp.com",
+      projectId: "balanza-el-mingo",
+      storageBucket: "balanza-el-mingo.firebasestorage.app",
+      messagingSenderId: "772954729908",
+      appId: "1:772954729908:web:8c798ab1676792ec5396e1",
+      measurementId: "G-SRGTV8HX6J"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ==================== FORMATEO ARGENTINO ====================
+    const fmtMoney = (v) => '$ ' + (Number(v) || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = (v) => Math.round(Number(v) || 0).toLocaleString('es-AR');
+    const fmtDec = (v, d = 1) => (Number(v) || 0).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+    const ADMIN_KEY = 'ADMIN-2026';
+
+    const defaultNotices = [
+      {
+        id: 'seed-1',
+        tag: 'OPERATIVA',
+        date: 'Hoy',
+        createdAt: 3,
+        title: 'Pesaje oficial verificado y servicios en Ruta 65 Km 391,3',
+        body: 'Balanza verificada bajo normativas de Metrología Legal / INTI en Laguna Alsina. Contamos con servicio de grúa, impresión de carta de porte y chimango para trasbordo de cereales.'
+      },
+      {
+        id: 'seed-2',
+        tag: 'HERRAMIENTA PRO',
+        date: 'Nuevo',
+        createdAt: 2,
+        title: 'Ya podés calcular tus fletes con FleteCalc Pro',
+        body: 'Suscribite por $10.000/mes y calculá desde tu celular el gasto real de gasoil, cubiertas, peajes y ganancia neta por viaje.'
+      },
+      {
+        id: 'seed-3',
+        tag: 'HORARIOS',
+        date: 'Vigente',
+        createdAt: 1,
+        title: 'Atención todos los días de 07:00 a 00:00 hs',
+        body: 'Operamos de lunes a domingo de 07:00 a 00:00 hs sobre Ruta 65 Km 391,3. Comunicate al 2923 44-4424 o por WhatsApp para coordinar tu atención.'
+      }
+    ];
+
+    const defaultRefPrices = {
+      fuelPrice: 2350,
+      tirePrice: 750000,
+      updatedAt: new Date().toLocaleDateString('es-AR')
+    };
+
+    const defaultParams = {
+      useRef: true,
+      fuelPrice: 2350,
+      consLoaded: 38,
+      consEmpty: 28,
+      tirePrice: 750000,
+      tireCount: 18,
+      tireLife: 120000,
+      oilCost: 420000,
+      oilInterval: 15000,
+      driverPct: 18,
+      annualFixed: 4500000,
+      annualMaint: 5000000,
+      annualKm: 60000
+    };
+
+    const defaultSubscribers = [
+      {
+        id: 'demo-sub',
+        name: 'Transporte Demo',
+        plate: 'AB 123 CD',
+        code: 'DEMO-2026',
+        expires: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
+      }
+    ];
+
+    let notices = JSON.parse(localStorage.getItem('bm_notices')) || defaultNotices;
+    let refPrices = JSON.parse(localStorage.getItem('fc_ref_prices')) || defaultRefPrices;
+    let userParams = JSON.parse(localStorage.getItem('fc_user_params')) || defaultParams;
+    let subscribers = JSON.parse(localStorage.getItem('fc_subscribers')) || defaultSubscribers;
+    let tripHistory = JSON.parse(localStorage.getItem('fc_history')) || [];
+    let currentSession = JSON.parse(localStorage.getItem('fc_session')) || null;
+    let rateMode = 'ton';
+    let lastCalc = {};
+    let deviceId = localStorage.getItem('fc_device_id');
+    if (!deviceId) {
+      deviceId = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+      localStorage.setItem('fc_device_id', deviceId);
+    }
+
+    // ==================== SINCRONIZACIÓN FIRESTORE ====================
+    async function initFirestoreListeners() {
+      try {
+        const pricingRef = doc(db, 'config', 'pricing');
+        const pricingSnap = await getDoc(pricingRef);
+        if (!pricingSnap.exists()) {
+          await setDoc(pricingRef, defaultRefPrices);
+        }
+
+        onSnapshot(pricingRef, (snap) => {
+          if (snap.exists()) {
+            refPrices = { ...defaultRefPrices, ...snap.data() };
+            localStorage.setItem('fc_ref_prices', JSON.stringify(refPrices));
+            loadParamsIntoForm();
+            calculateTrip();
+          }
+        });
+
+        const noticesQ = query(collection(db, 'notices'), orderBy('createdAt', 'desc'));
+        onSnapshot(noticesQ, (snap) => {
+          if (!snap.empty) {
+            notices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            localStorage.setItem('bm_notices', JSON.stringify(notices));
+          }
+          renderNotices();
+        });
+
+        onSnapshot(collection(db, 'subscribers'), (snap) => {
+          if (!snap.empty) {
+            subscribers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+            renderSubscribers();
+          }
+        });
+      } catch (err) {
+        console.warn('Firestore en modo respaldo local:', err);
+        renderNotices();
+        renderSubscribers();
+      }
+    }
+
+    // ==================== NAVEGACIÓN ====================
+    window.showMainSite = function () {
+      document.getElementById('fleteCalcView').classList.add('hidden');
+      document.getElementById('mainSiteView').classList.remove('hidden');
+      renderNotices();
+    };
+
+    window.openFleteCalc = function (targetTab = null) {
+      document.getElementById('mainSiteView').classList.add('hidden');
+      document.getElementById('fleteCalcView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (currentSession) {
+        initApp();
+        if (targetTab === 'admin' && currentSession.role === 'admin') {
+          switchTab('admin');
+        }
+      } else {
+        document.getElementById('appScreen').classList.add('hidden');
+        document.getElementById('authScreen').classList.remove('hidden');
+      }
+    };
+
+    // ==================== AVISOS ====================
+    function renderNotices() {
+      const grid = document.getElementById('noticesGrid');
+      if (!grid) return;
+      const isAdmin = currentSession && currentSession.role === 'admin';
+      grid.innerHTML = notices.map((n) => {
+        const waText = encodeURIComponent(`*Balanza El Mingo - ${n.title}*\n${n.body}\nRuta 65 Km 391,3 - Laguna Alsina`);
+        return `
+          <article class="panel-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                  ${n.tag}
+                </span>
+                <span class="text-[11px] text-slate-400">${n.date || ''}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white leading-snug">${n.title}</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">${n.body}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+              <a
+                href="https://wa.me/?text=${waText}"
+                target="_blank"
+                rel="noopener"
+                class="text-xs font-bold text-emerald-400 hover:underline"
+              >
+                Compartir en WhatsApp →
+              </a>
+              ${isAdmin ? `<button onclick="deleteNotice('${n.id}')" class="text-[11px] text-rose-400 hover:underline">Borrar</button>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.addNotice = async function () {
+      const tag = document.getElementById('noticeTag').value;
+      const title = document.getElementById('noticeTitle').value.trim();
+      const body = document.getElementById('noticeBody').value.trim();
+      if (!title || !body) return;
+
+      const newNotice = {
+        tag,
+        title,
+        body,
+        date: new Date().toLocaleDateString('es-AR'),
+        createdAt: Date.now()
+      };
+
+      try {
+        await addDoc(collection(db, 'notices'), newNotice);
+      } catch (e) {
+        notices.unshift({ id: String(Date.now()), ...newNotice });
+        localStorage.setItem('bm_notices', JSON.stringify(notices));
+        renderNotices();
+      }
+
+      document.getElementById('noticeTitle').value = '';
+      document.getElementById('noticeBody').value = '';
+      const toast = document.getElementById('noticeToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    };
+
+    window.deleteNotice = async function (id) {
+      try {
+        await deleteDoc(doc(db, 'notices', String(id)));
+      } catch (e) {
+        notices = notices.filter(n => String(n.id) !== String(id));
+        localStorage.setItem('bm_notices', JSON.stringify(notices));
+        renderNotices();
+      }
+    };
+
+    // ==================== AUTENTICACIÓN ====================
+    window.quickLogin = function (code) {
+      document.getElementById('accessCodeInput').value = code;
+      handleLogin();
+    };
+
+    window.handleLogin = async function () {
+      const raw = document.getElementById('accessCodeInput').value.trim().toUpperCase();
+      const errEl = document.getElementById('authError');
+      errEl.classList.add('hidden');
+
+      if (!raw) {
+        errEl.textContent = 'Ingresá tu código de suscriptor o clave de administrador.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (raw === ADMIN_KEY) {
+        currentSession = { role: 'admin', name: 'Administrador Balanza El Mingo', plate: 'ADMIN', code: ADMIN_KEY, expires: '2099-12-31' };
+        localStorage.setItem('fc_session', JSON.stringify(currentSession));
+        initApp();
+        return;
+      }
+
+      const sub = subscribers.find(s => (s.code || '').toUpperCase() === raw);
+      if (!sub) {
+        errEl.textContent = 'Código no encontrado. Pedí tu suscripción ($10.000/mes) en Balanza El Mingo.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+      if (sub.expires < today) {
+        errEl.textContent = `Tu suscripción (${sub.code}) venció el ${sub.expires}. Renovala por $10.000/mes.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      // Bloqueo a 1 solo celular (excepto el código de prueba DEMO-2026)
+      if (sub.code !== 'DEMO-2026') {
+        if (sub.deviceId && sub.deviceId !== deviceId) {
+          errEl.textContent = 'Este código ya está vinculado a otro celular. Si cambiaste de teléfono, pedí liberar tu acceso en Balanza El Mingo.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!sub.deviceId) {
+          sub.deviceId = deviceId;
+          try {
+            if (sub.id) {
+              await setDoc(doc(db, 'subscribers', String(sub.id)), { deviceId }, { merge: true });
+            }
+          } catch (e) {
+            localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+          }
+        }
+      }
+
+      currentSession = { role: 'user', ...sub };
+      localStorage.setItem('fc_session', JSON.stringify(currentSession));
+      initApp();
+    };
+
+    window.logout = function () {
+      currentSession = null;
+      localStorage.removeItem('fc_session');
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      renderNotices();
+    };
+
+    function initApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+
+      const adminTab = document.getElementById('tab-admin');
+      if (currentSession.role === 'admin') {
+        adminTab.classList.remove('hidden');
+        document.getElementById('userBadge').textContent = 'ADMIN';
+        document.getElementById('userHeaderInfo').textContent = 'Balanza El Mingo · Panel Administrador';
+      } else {
+        adminTab.classList.add('hidden');
+        document.getElementById('userBadge').textContent = 'ACTIVO · Vence ' + currentSession.expires;
+        document.getElementById('userHeaderInfo').textContent = `${currentSession.name} · Patente ${currentSession.plate}`;
+      }
+
+      loadParamsIntoForm();
+      renderHistory();
+      renderSubscribers();
+      renderNotices();
+      calculateTrip();
+    }
+
+    window.switchTab = function (tabName) {
+      ['cotizador', 'parametros', 'historial', 'admin'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        const btn = document.getElementById('tab-' + t);
+        btn.className = 'tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 hover:text-white whitespace-nowrap';
+      });
+      document.getElementById('view-' + tabName).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-' + tabName);
+      activeBtn.className = 'tab-btn px-4 py-2 rounded-t-xl text-xs font-bold bg-sky-500 text-slate-950 whitespace-nowrap';
+    };
+
+    // ==================== PARÁMETROS Y COTIZADOR ====================
+    function loadParamsIntoForm() {
+      if (userParams.useRef) {
+        userParams.fuelPrice = refPrices.fuelPrice;
+        userParams.tirePrice = refPrices.tirePrice;
+      }
+      document.getElementById('useRefPrices').checked = userParams.useRef;
+      document.getElementById('pFuelPrice').value = userParams.fuelPrice;
+      document.getElementById('pConsLoaded').value = userParams.consLoaded;
+      document.getElementById('pConsEmpty').value = userParams.consEmpty;
+      document.getElementById('pTirePrice').value = userParams.tirePrice;
+      document.getElementById('pTireCount').value = userParams.tireCount;
+      document.getElementById('pTireLife').value = userParams.tireLife;
+      document.getElementById('pOilCost').value = userParams.oilCost;
+      document.getElementById('pOilInterval').value = userParams.oilInterval;
+      document.getElementById('pDriverPct').value = userParams.driverPct;
+      document.getElementById('pAnnualFixed').value = userParams.annualFixed;
+      document.getElementById('pAnnualMaint').value = userParams.annualMaint;
+      document.getElementById('pAnnualKm').value = userParams.annualKm;
+
+      document.getElementById('pFuelPrice').disabled = userParams.useRef;
+      document.getElementById('pTirePrice').disabled = userParams.useRef;
+
+      document.getElementById('adminFuelPrice').value = refPrices.fuelPrice;
+      document.getElementById('adminTirePrice').value = refPrices.tirePrice;
+
+      document.getElementById('bannerGasoil').textContent = fmtMoney(userParams.fuelPrice) + ' / L';
+      document.getElementById('bannerPriceMode').textContent = userParams.useRef ? '(Referencia Balanza El Mingo)' : '(Precio propio)';
+      document.getElementById('bannerLastUpdate').textContent = 'Actualizado: ' + refPrices.updatedAt;
+    }
+
+    window.toggleReferencePrices = function () {
+      userParams.useRef = document.getElementById('useRefPrices').checked;
+      loadParamsIntoForm();
+      saveUserParams();
+    };
+
+    window.saveUserParams = function () {
+      userParams.useRef = document.getElementById('useRefPrices').checked;
+      if (!userParams.useRef) {
+        userParams.fuelPrice = parseFloat(document.getElementById('pFuelPrice').value) || 0;
+        userParams.tirePrice = parseFloat(document.getElementById('pTirePrice').value) || 0;
+      } else {
+        userParams.fuelPrice = refPrices.fuelPrice;
+        userParams.tirePrice = refPrices.tirePrice;
+      }
+      userParams.consLoaded = parseFloat(document.getElementById('pConsLoaded').value) || 0;
+      userParams.consEmpty = parseFloat(document.getElementById('pConsEmpty').value) || 0;
+      userParams.tireCount = parseFloat(document.getElementById('pTireCount').value) || 0;
+      userParams.tireLife = parseFloat(document.getElementById('pTireLife').value) || 1;
+      userParams.oilCost = parseFloat(document.getElementById('pOilCost').value) || 0;
+      userParams.oilInterval = parseFloat(document.getElementById('pOilInterval').value) || 1;
+      userParams.driverPct = parseFloat(document.getElementById('pDriverPct').value) || 0;
+      userParams.annualFixed = parseFloat(document.getElementById('pAnnualFixed').value) || 0;
+      userParams.annualMaint = parseFloat(document.getElementById('pAnnualMaint').value) || 0;
+      userParams.annualKm = parseFloat(document.getElementById('pAnnualKm').value) || 1;
+
+      localStorage.setItem('fc_user_params', JSON.stringify(userParams));
+      loadParamsIntoForm();
+      calculateTrip();
+    };
+
+    window.setRateMode = function (mode) {
+      rateMode = mode;
+      const tonBtn = document.getElementById('modeTonBtn');
+      const fixBtn = document.getElementById('modeFixedBtn');
+      if (mode === 'ton') {
+        tonBtn.className = 'py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950';
+        fixBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+        document.getElementById('tonInputs').classList.remove('hidden');
+        document.getElementById('fixedInputs').classList.add('hidden');
+      } else {
+        fixBtn.className = 'py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950';
+        tonBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+        document.getElementById('fixedInputs').classList.remove('hidden');
+        document.getElementById('tonInputs').classList.add('hidden');
+      }
+      calculateTrip();
+    };
+
+    window.resetTripInputs = function () {
+      document.getElementById('tripRoute').value = '';
+      document.getElementById('kmLoaded').value = 0;
+      document.getElementById('kmEmpty').value = 0;
+      document.getElementById('tolls').value = 0;
+      document.getElementById('extras').value = 0;
+      calculateTrip();
+    };
+
+    window.calculateTrip = function () {
+      const kmL = parseFloat(document.getElementById('kmLoaded').value) || 0;
+      const kmE = parseFloat(document.getElementById('kmEmpty').value) || 0;
+      const totalKm = kmL + kmE;
+
+      let gross = 0;
+      if (rateMode === 'ton') {
+        gross = (parseFloat(document.getElementById('tons').value) || 0) * (parseFloat(document.getElementById('ratePerTon').value) || 0);
+      } else {
+        gross = parseFloat(document.getElementById('fixedRate').value) || 0;
+      }
+
+      const tolls = parseFloat(document.getElementById('tolls').value) || 0;
+      const extras = parseFloat(document.getElementById('extras').value) || 0;
+
+      const liters = (kmL * userParams.consLoaded / 100) + (kmE * userParams.consEmpty / 100);
+      const costFuel = liters * userParams.fuelPrice;
+      const costTires = (totalKm * userParams.tirePrice * userParams.tireCount) / (userParams.tireLife || 1);
+      const costOil = (totalKm / (userParams.oilInterval || 1)) * userParams.oilCost;
+      const costDriver = gross * (userParams.driverPct / 100);
+      const costFixedAnnual = ((userParams.annualFixed + userParams.annualMaint) / (userParams.annualKm || 1)) * totalKm;
+      const costTollsExtras = tolls + extras;
+
+      const totalCost = costFuel + costTires + costOil + costDriver + costFixedAnnual + costTollsExtras;
+      const net = gross - totalCost;
+      const margin = gross > 0 ? (net / gross) * 100 : 0;
+      const minSuggested = totalCost * 1.20;
+      const costPerKm = totalKm > 0 ? totalCost / totalKm : 0;
+      const minPerKm = totalKm > 0 ? minSuggested / totalKm : 0;
+
+      document.getElementById('resGross').textContent = fmtMoney(gross);
+      document.getElementById('resTotalKm').textContent = `${fmtInt(totalKm)} km totales`;
+      document.getElementById('resTotalCost').textContent = fmtMoney(totalCost);
+      document.getElementById('resCostPerKm').textContent = `${fmtMoney(costPerKm)} / km`;
+
+      document.getElementById('resNet').textContent = fmtMoney(net);
+      document.getElementById('resMargin').textContent = `Margen: ${fmtDec(margin, 1)}%`;
+
+      const netCard = document.getElementById('netCard');
+      const resMarginEl = document.getElementById('resMargin');
+      if (net >= 0) {
+        netCard.className = 'rounded-2xl p-4 bg-emerald-950/40 border border-emerald-500/40';
+        resMarginEl.className = 'text-xs font-semibold text-emerald-300 mt-1';
+      } else {
+        netCard.className = 'rounded-2xl p-4 bg-rose-950/40 border border-rose-500/40';
+        resMarginEl.className = 'text-xs font-semibold text-rose-300 mt-1';
+      }
+
+      document.getElementById('resMinSuggested').textContent = fmtMoney(minSuggested);
+      document.getElementById('resMinPerKm').textContent = `${fmtMoney(minPerKm)} / km sugerido`;
+
+      document.getElementById('resLiters').textContent = fmtDec(liters, 1);
+      document.getElementById('costFuel').textContent = fmtMoney(costFuel);
+      document.getElementById('costTires').textContent = fmtMoney(costTires);
+      document.getElementById('costOil').textContent = fmtMoney(costOil);
+      document.getElementById('resDriverPct').textContent = fmtDec(userParams.driverPct, 0);
+      document.getElementById('costDriver').textContent = fmtMoney(costDriver);
+      document.getElementById('costFixedAnnual').textContent = fmtMoney(costFixedAnnual);
+      document.getElementById('costTollsExtras').textContent = fmtMoney(costTollsExtras);
+
+      lastCalc = {
+        date: new Date().toLocaleDateString('es-AR'),
+        route: document.getElementById('tripRoute').value.trim() || 'Viaje sin detallar',
+        totalKm,
+        gross,
+        totalCost,
+        net,
+        minSuggested
+      };
+    };
+
+    window.shareQuoteWhatsApp = function () {
+      const msg = [
+        `*Cotización de Viaje - Balanza El Mingo / FleteCalc Pro*`,
+        `Ruta: ${lastCalc.route}`,
+        `Recorrido: ${fmtInt(lastCalc.totalKm)} km`,
+        `Flete Bruto: ${fmtMoney(lastCalc.gross)}`,
+        `Costo Est. Total: ${fmtMoney(lastCalc.totalCost)}`,
+        `Ganancia Neta Est.: ${fmtMoney(lastCalc.net)}`,
+        `Tarifa Mín. Sugerida (+20%): ${fmtMoney(lastCalc.minSuggested)}`
+      ].join('\n');
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.saveTripToHistory = function () {
+      tripHistory.unshift({ ...lastCalc });
+      localStorage.setItem('fc_history', JSON.stringify(tripHistory));
+      renderHistory();
+      const toast = document.getElementById('saveToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    };
+
+    function renderHistory() {
+      const tbody = document.getElementById('historyTableBody');
+      if (!tripHistory.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Todavía no guardaste viajes.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = tripHistory.map(t => `
+        <tr>
+          <td class="py-2 px-2 text-slate-400">${t.date}</td>
+          <td class="py-2 px-2 font-semibold text-white">${t.route}</td>
+          <td class="py-2 px-2 text-right text-slate-300">${fmtInt(t.totalKm)}</td>
+          <td class="py-2 px-2 text-right text-white">${fmtMoney(t.gross)}</td>
+          <td class="py-2 px-2 text-right text-rose-400">${fmtMoney(t.totalCost)}</td>
+          <td class="py-2 px-2 text-right font-bold ${t.net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtMoney(t.net)}</td>
+        </tr>
+      `).join('');
+    }
+
+    window.clearHistory = function () {
+      tripHistory = [];
+      localStorage.setItem('fc_history', JSON.stringify(tripHistory));
+      renderHistory();
+    };
+
+    window.exportHistoryCSV = function () {
+      if (!tripHistory.length) return;
+      const rows = [
+        ['Fecha', 'Ruta', 'Km Totales', 'Flete Bruto', 'Costo Estimado', 'Ganancia Neta'],
+        ...tripHistory.map(t => [t.date, `"${t.route}"`, t.totalKm, t.gross.toFixed(2), t.totalCost.toFixed(2), t.net.toFixed(2)])
+      ];
+      const csv = rows.map(r => r.join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'historial_viajes_balanza_el_mingo.csv';
+      a.click();
+    };
+
+    // ==================== ADMIN EN FIRESTORE ====================
+    window.updateGlobalPrices = async function () {
+      const f = parseFloat(document.getElementById('adminFuelPrice').value);
+      const t = parseFloat(document.getElementById('adminTirePrice').value);
+      if (f > 0) refPrices.fuelPrice = f;
+      if (t > 0) refPrices.tirePrice = t;
+      refPrices.updatedAt = new Date().toLocaleDateString('es-AR');
+
+      localStorage.setItem('fc_ref_prices', JSON.stringify(refPrices));
+      try {
+        await setDoc(doc(db, 'config', 'pricing'), refPrices, { merge: true });
+      } catch (e) {
+        console.warn('No se pudo actualizar pricing en Firestore:', e);
+      }
+
+      loadParamsIntoForm();
+      calculateTrip();
+      const toast = document.getElementById('adminPriceToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    };
+
+    window.addSubscriber = async function () {
+      const name = document.getElementById('newSubName').value.trim();
+      const plate = document.getElementById('newSubPlate').value.trim().toUpperCase();
+      const code = document.getElementById('newSubCode').value.trim().toUpperCase();
+      if (!name || !plate || !code) return;
+
+      const expires = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+      const subData = { name, plate, code, expires };
+
+      try {
+        await addDoc(collection(db, 'subscribers'), subData);
+      } catch (e) {
+        subscribers.unshift({ id: String(Date.now()), ...subData });
+        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+        renderSubscribers();
+      }
+
+      document.getElementById('newSubName').value = '';
+      document.getElementById('newSubPlate').value = '';
+      document.getElementById('newSubCode').value = '';
+    };
+
+    window.renewSubscriber = async function (idx) {
+      const sub = subscribers[idx];
+      if (!sub) return;
+      const base = Math.max(Date.now(), new Date(sub.expires).getTime());
+      const newExpires = new Date(base + 30 * 86400000).toISOString().slice(0, 10);
+      sub.expires = newExpires;
+
+      try {
+        if (sub.id) {
+          await setDoc(doc(db, 'subscribers', String(sub.id)), { expires: newExpires }, { merge: true });
+        }
+      } catch (e) {
+        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+        renderSubscribers();
+      }
+    };
+
+    window.removeSubscriber = async function (idx) {
+      const sub = subscribers[idx];
+      if (!sub) return;
+      try {
+        if (sub.id) {
+          await deleteDoc(doc(db, 'subscribers', String(sub.id)));
+        }
+      } catch (e) {
+        subscribers.splice(idx, 1);
+        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+        renderSubscribers();
+      }
+    };
+
+    window.resetSubscriberDevice = async function (idx) {
+      const sub = subscribers[idx];
+      if (!sub) return;
+      sub.deviceId = '';
+      try {
+        if (sub.id) {
+          await setDoc(doc(db, 'subscribers', String(sub.id)), { deviceId: '' }, { merge: true });
+        }
+      } catch (e) {
+        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
+        renderSubscribers();
+      }
+    };
+
+    function renderSubscribers() {
+      const tbody = document.getElementById('subscribersTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = subscribers.map((s, idx) => `
+        <tr>
+          <td class="py-2 px-2 font-semibold text-white">
+            ${s.name}
+            <span class="block text-[10px] font-normal ${s.deviceId ? 'text-sky-400' : 'text-slate-500'}">
+              ${s.deviceId ? '📱 Celular vinculado' : 'Sin vincular'}
+            </span>
+          </td>
+          <td class="py-2 px-2 text-slate-300">${s.plate}</td>
+          <td class="py-2 px-2 font-mono text-sky-400 font-bold">${s.code}</td>
+          <td class="py-2 px-2 text-slate-300">${s.expires}</td>
+          <td class="py-2 px-2 text-right space-x-2">
+            ${s.deviceId ? `<button onclick="resetSubscriberDevice(${idx})" class="text-amber-400 hover:underline font-semibold">Liberar Celu</button>` : ''}
+            <button onclick="renewSubscriber(${idx})" class="text-emerald-400 hover:underline font-semibold">+30d</button>
+            <button onclick="removeSubscriber(${idx})" class="text-rose-400 hover:underline font-semibold">Baja</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Arranque inicial
+    renderNotices();
+    initFirestoreListeners();
+  </script>
+</body>
+</html>
