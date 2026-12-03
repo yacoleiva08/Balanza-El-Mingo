@@ -29,7 +29,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-sky-500 selection:text-slate-950">
+<body class="min-h-screen antialiased selection:bg-sky-500 selection:text-slate-950"><div id="startupNotice" class="bg-sky-950 text-sky-100 text-center text-xs font-semibold p-2 border-b border-sky-800">FleteCalc Pro: las nuevas cuentas requieren habilitación del servicio y activación manual de la suscripción.</div>
 
   <!-- ==================== BARRA SUPERIOR INSTITUCIONAL ==================== -->
   <header class="sticky top-0 z-40 bg-black/90 backdrop-blur-md border-b border-sky-500/25">
@@ -311,37 +311,23 @@
       </div>
 
       <div class="panel-card rounded-2xl p-6 space-y-4">
-        <div>
-          <label for="accessCodeInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-            Código de Suscriptor o Clave Admin
-          </label>
-          <input
-            id="accessCodeInput"
-            type="text"
-            placeholder="Ej: DEMO-2026"
-            class="w-full px-4 py-3 rounded-xl bg-black border border-slate-700 text-white placeholder-slate-500 font-bold tracking-wider uppercase focus:outline-none focus:border-sky-500"
-          />
-          <p id="authError" class="hidden text-xs text-rose-400 mt-2 font-medium"></p>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="Correo electrónico" class="w-full p-3 rounded-xl bg-black border border-slate-700 text-white">
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña" class="w-full p-3 rounded-xl bg-black border border-slate-700 text-white">
+        <div id="companyJoin" class="hidden rounded-xl border border-slate-700 p-3 space-y-2">
+          <p class="text-xs text-slate-300"><strong>¿Sos empleado de una empresa?</strong> Solo en ese caso usá su identificador. Los clientes particulares no necesitan completar este campo.</p>
+          <input id="joinCompanyId" placeholder="Identificador de empresa (solo empleados)" maxlength="128" class="w-full p-3 rounded-xl bg-black text-white">
+          <button type="button" onclick="joinCompany()" class="p-3 rounded-xl bg-slate-700 text-white">Entrar como empleado</button>
         </div>
-
-        <button
-          onclick="handleLogin()"
-          class="w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition"
-        >
-          Ingresar al Cotizador
-        </button>
-
-        <div class="pt-3 border-t border-slate-800">
-          <p class="text-[11px] text-slate-400 text-center mb-2">Accesos rápidos de prueba:</p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="quickLogin('DEMO-2026')" class="py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200">
-              Probar Camionero
-            </button>
-            <button type="button" onclick="quickLogin('ADMIN-2026')" class="py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-xs font-semibold text-sky-400">
-              Probar Admin
-            </button>
-          </div>
+        <p id="authError" class="hidden text-xs text-rose-400"></p>
+        <button onclick="handleLogin()" class="w-full p-3 rounded-xl bg-sky-500 text-black font-bold">Ingresar</button>
+        <button onclick="registerAccount()" class="w-full p-3 rounded-xl border border-sky-500 text-sky-400">Crear cuenta</button>
+        <button onclick="resetPassword()" class="text-xs text-sky-400">Recuperar contraseña</button>
+        <div class="flex gap-3 flex-wrap text-xs">
+          <button onclick="sendAdminVerification()" class="text-sky-400">Verificar correo de administrador</button>
+          <button onclick="refreshAdminVerification()" class="text-emerald-400">Ya verifiqué mi correo</button>
         </div>
+        <button onclick="logout()" class="block text-xs text-slate-400">Cerrar sesión</button>
+        <p class="text-xs text-slate-400">Pagos y activaciones se verifican manualmente por WhatsApp. No compartas tu contraseña ni datos bancarios por chat.</p>
       </div>
 
       <div class="panel-card rounded-2xl p-5 border-sky-500/35 space-y-4">
@@ -385,7 +371,7 @@
         <div id="paymentInfoBox" class="hidden p-3 rounded-xl bg-black border border-slate-800 text-xs text-slate-300 space-y-1">
           <p class="font-bold text-white">Suscripción Mensual: $ 10.000,00 ARS</p>
           <p>Alias Transferencia / MP: <span class="text-sky-400 font-mono font-bold">yacoleiva</span></p>
-          <p class="text-[11px] text-slate-400">Mandá el comprobante al 2923 44-4424 con tu nombre y patente para activar tu código por 30 días.</p>
+          <p class="text-[11px] text-slate-400">Antes de transferir, verificá el alias y el titular con Balanza El Mingo por WhatsApp. Enviá tu comprobante con el nombre o razón social y el correo de tu cuenta; la activación es manual.</p>
         </div>
       </div>
     </div>
@@ -421,6 +407,9 @@
         <button onclick="switchTab('historial')" id="tab-historial" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 hover:text-white whitespace-nowrap">
           Historial Viajes
         </button>
+        <button onclick="switchTab('flota')" id="tab-flota" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 whitespace-nowrap">Mi flota</button>
+        <button onclick="switchTab('finanzas')" id="tab-finanzas" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 whitespace-nowrap">Finanzas</button>
+        <button onclick="switchTab('empresa')" id="tab-empresa" class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400">Empresa</button>
         <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn hidden px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-sky-400 hover:text-white whitespace-nowrap">
           Panel Admin (Balanza)
         </button>
@@ -672,6 +661,69 @@
       </div>
 
       <!-- TAB: PANEL ADMIN -->
+      <div id="view-flota" class="hidden space-y-5">
+        <div id="fleetModeNotice" role="status" class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200"></div>
+        <div class="panel-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">Perfil de transporte</h3>
+          <select id="fleetType" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700"><option value="particular">Camionero particular</option><option value="empresa">Empresa de transporte</option></select>
+          <input id="fleetName" maxlength="120" placeholder="Nombre o razón social" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <button id="saveFleetProfileButton" onclick="saveFleetProfile()" class="bg-sky-500 text-black font-bold rounded-xl p-3">Guardar perfil</button>
+          <p id="fleetSaveStatus" role="status" aria-live="polite" class="text-xs text-slate-400">Los cambios se guardan en Firebase.</p>
+          <p class="text-xs text-slate-400">Para compartir camiones, primero entrá a la pestaña Empresa y presioná «Abrir empresa». Los camiones personales no se trasladan automáticamente.</p>
+        </div>
+        <div class="panel-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">Camiones</h3>
+          <input id="fleetPlate" maxlength="15" placeholder="Patente" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <input id="fleetModel" maxlength="100" placeholder="Marca y modelo" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <button id="fleetAddTruckButton" onclick="addFleetItem('trucks')" class="bg-sky-500 text-black font-bold rounded-xl p-3">Agregar camión</button>
+          <div id="fleetTrucks" class="space-y-2"></div>
+        </div>
+        <div class="panel-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">Choferes</h3>
+          <input id="fleetDriver" maxlength="120" placeholder="Nombre del chofer" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <button id="fleetAddDriverButton" onclick="addFleetItem('drivers')" class="bg-sky-500 text-black font-bold rounded-xl p-3">Agregar chofer</button>
+          <div id="fleetDrivers" class="space-y-2"></div>
+        </div>
+      </div>
+      <div id="view-finanzas" class="hidden space-y-5">
+        <div class="panel-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">Registrar movimiento</h3>
+          <select id="finTruck" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700"></select>
+          <input id="finDate" type="date" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <select id="finKind" onchange="renderFinanceFields()" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700"><option value="ingreso">Ingreso por flete</option><option value="combustible">Combustible</option><option value="mantenimiento">Mantenimiento</option><option value="gasto">Otro gasto</option></select>
+          <input id="finLiters" type="number" min="0" step="0.01" placeholder="Litros cargados" class="hidden w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <input id="finAmount" type="number" min="0" step="0.01" placeholder="Importe total en pesos" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <input id="finNote" maxlength="160" placeholder="Detalle del movimiento" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <button onclick="addFinance()" class="bg-sky-500 text-black font-bold rounded-xl p-3">Guardar movimiento</button>
+        </div>
+        <div class="panel-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">Resumen mensual</h3>
+          <input id="finMonth" type="month" onchange="renderFinance()" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700">
+          <select id="finFilter" onchange="renderFinance()" class="w-full p-3 rounded-xl bg-black text-white border border-slate-700"></select>
+          <div id="finSummary" class="grid grid-cols-2 gap-3 text-sm"></div>
+          <div class="space-y-3"><h4 class="font-bold text-white">Distribución de gastos</h4><div id="finBars" class="space-y-3"></div></div>
+          <div class="space-y-3"><h4 class="font-bold text-white">Evolución de los últimos 6 meses</h4><div id="finTrend" class="space-y-3"></div></div>
+          <div class="space-y-3"><h4 class="font-bold text-white">Comparación por camión · mes seleccionado</h4><div id="finRanking" class="overflow-x-auto"></div></div>
+          <p class="text-xs text-slate-400">Resultado de ingresos y gastos registrados; no incluye costos no cargados ni equivale a utilidad contable. Los viajes cotizados no se contabilizan automáticamente.</p>
+          <div id="finRows" class="space-y-2"></div>
+        </div>
+      </div>
+      <div id="view-empresa" class="hidden space-y-4">
+        <div class="panel-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold">Espacio empresarial (experimental)</h3>
+          <p class="text-xs">Compartí el identificador de empresa con tus empleados. Los datos particulares no se migran automáticamente.</p>
+          <p id="companyStatus" class="break-all text-sm"></p>
+          <input id="companyId" placeholder="Identificador del dueño" maxlength="128" class="w-full p-3 bg-black rounded-xl text-white">
+          <button onclick="openCompany()" class="p-3 bg-sky-500 text-black rounded-xl">Abrir empresa</button>
+          <button onclick="createCompany()" class="p-3 bg-sky-500 text-black rounded-xl">Crear mi empresa</button>
+          <div id="companyOwnerControls" class="hidden space-y-2">
+            <input id="employeeUid" placeholder="UID del empleado" maxlength="128" class="w-full p-3 bg-black rounded-xl text-white">
+            <select id="employeeRole" class="w-full p-3 bg-black rounded-xl text-white"><option value="operator">Operador</option><option value="reader">Lector</option></select>
+            <button onclick="saveEmployee()" class="p-3 bg-sky-500 text-black rounded-xl">Asignar permiso</button>
+            <div id="employeeList"></div>
+          </div>
+        </div>
+      </div>
       <div id="view-admin" class="hidden space-y-5">
         <div class="panel-card rounded-2xl p-5 border-sky-500/40 space-y-4">
           <div>
@@ -719,28 +771,31 @@
 
         <div class="panel-card rounded-2xl p-5 space-y-4">
           <div>
-            <h3 class="text-base font-extrabold text-white">Suscriptores Activos ($10.000 ARS / mes)</h3>
-            <p class="text-xs text-slate-400">Generá códigos personales por 30 días sincronizados en Firestore.</p>
+            <h3 class="text-base font-extrabold text-white">Gestión de suscripciones ($10.000 ARS / mes)</h3>
+            <p class="text-xs text-slate-400">Usá UID solo para el alta inicial. Después buscá por nombre o correo, suspendé y reactivá sin volver a pedirlo. Verificá el pago antes de activar.</p>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <input id="newSubName" type="text" placeholder="Nombre / Transporte" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white" />
+            <input id="newSubEmail" type="email" placeholder="Correo (opcional)" maxlength="180" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white" />
             <input id="newSubPlate" type="text" placeholder="Patente (ej: AB 123 CD)" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white uppercase" />
-            <input id="newSubCode" type="text" placeholder="Código (ej: GOMEZ-123)" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white uppercase" />
+            <input id="newSubCode" type="text" placeholder="UID de Firebase" class="px-3 py-2.5 rounded-xl bg-black border border-slate-700 text-xs text-white" />
             <button onclick="addSubscriber()" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
               + Alta 30 Días
             </button>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="subscriberSearch" oninput="renderSubscribers()" placeholder="Buscar por nombre, empresa, correo, patente o UID" class="w-full p-3 rounded-xl bg-black border border-slate-700 text-white text-sm" aria-label="Buscar clientes"/>
+            <select id="subscriberStatusFilter" onchange="renderSubscribers()" class="w-full p-3 rounded-xl bg-black border border-slate-700 text-white text-sm" aria-label="Filtrar clientes por estado">
+              <option value="all">Todos</option><option value="active">Activos</option><option value="expired">Vencidos</option><option value="suspended">Suspendidos</option>
+            </select>
+          </div>
+          <p id="subscribersSummary" class="text-sm text-slate-300" aria-live="polite"></p>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-800 text-slate-400">
-                  <th class="py-2 px-2">Cliente / Transporte</th>
-                  <th class="py-2 px-2">Patente</th>
-                  <th class="py-2 px-2">Código</th>
-                  <th class="py-2 px-2">Vencimiento</th>
-                  <th class="py-2 px-2 text-right">Acciones</th>
-                </tr>
-              </thead>
+              <thead><tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 px-2">Cliente / Transporte</th><th class="py-2 px-2">Correo</th><th class="py-2 px-2">Patente</th>
+                <th class="py-2 px-2">Estado</th><th class="py-2 px-2">Vencimiento</th><th class="py-2 px-2 text-right">Acciones</th>
+              </tr></thead>
               <tbody id="subscribersTableBody" class="divide-y divide-slate-800"></tbody>
             </table>
           </div>
@@ -752,11 +807,12 @@
   <!-- ==================== FIREBASE FIRESTORE + LÓGICA ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc,
+    import { getDocs,
+      getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, serverTimestamp, writeBatch,
       onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, sendEmailVerification } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     const firebaseConfig = {
       apiKey: "AIzaSyCE_OgmgE79XsOLmMoUMq-xrd8qh7AJ6MI",
       authDomain: "balanza-el-mingo.firebaseapp.com",
@@ -775,7 +831,11 @@
     const fmtInt = (v) => Math.round(Number(v) || 0).toLocaleString('es-AR');
     const fmtDec = (v, d = 1) => (Number(v) || 0).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-    const ADMIN_KEY = 'ADMIN-2026';
+    const ADMIN_EMAIL = 'balanzaelmingo@gmail.com';
+    const auth = getAuth(app);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let stopSubs = null, stopLicense = null;
+    let authGeneration = 0;
 
     const defaultNotices = [
       {
@@ -826,38 +886,27 @@
       annualKm: 60000
     };
 
-    const defaultSubscribers = [
-      {
-        id: 'demo-sub',
-        name: 'Transporte Demo',
-        plate: 'AB 123 CD',
-        code: 'DEMO-2026',
-        expires: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
-      }
-    ];
-
-    let notices = JSON.parse(localStorage.getItem('bm_notices')) || defaultNotices;
-    let refPrices = JSON.parse(localStorage.getItem('fc_ref_prices')) || defaultRefPrices;
-    let userParams = JSON.parse(localStorage.getItem('fc_user_params')) || defaultParams;
-    let subscribers = JSON.parse(localStorage.getItem('fc_subscribers')) || defaultSubscribers;
-    let tripHistory = JSON.parse(localStorage.getItem('fc_history')) || [];
-    let currentSession = JSON.parse(localStorage.getItem('fc_session')) || null;
+    let notices = defaultNotices;
+    let refPrices = {...defaultRefPrices};
+    let userParams = {...defaultParams};
+    let subscribers = [];
+    let tripHistory = [];
+    let currentSession = null;
+    let fleet = {type:'particular',name:'',trucks:[],drivers:[]};
+    let finance = [], financeBusy = false;
+    let legacyFinance = [], legacyTrips = [], liveFinance = [], liveTrips = [];
+    let recordScope = null, recordUnsubscribers = [];
     let rateMode = 'ton';
     let lastCalc = {};
-    let deviceId = localStorage.getItem('fc_device_id');
-    if (!deviceId) {
-      deviceId = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
-      localStorage.setItem('fc_device_id', deviceId);
-    }
+    localStorage.removeItem('fc_session');
+    localStorage.removeItem('fc_subscribers');
 
     // ==================== SINCRONIZACIÓN FIRESTORE ====================
     async function initFirestoreListeners() {
       try {
         const pricingRef = doc(db, 'config', 'pricing');
         const pricingSnap = await getDoc(pricingRef);
-        if (!pricingSnap.exists()) {
-          await setDoc(pricingRef, defaultRefPrices);
-        }
+  
 
         onSnapshot(pricingRef, (snap) => {
           if (snap.exists()) {
@@ -877,13 +926,6 @@
           renderNotices();
         });
 
-        onSnapshot(collection(db, 'subscribers'), (snap) => {
-          if (!snap.empty) {
-            subscribers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-            renderSubscribers();
-          }
-        });
       } catch (err) {
         console.warn('Firestore en modo respaldo local:', err);
         renderNotices();
@@ -920,18 +962,18 @@
       if (!grid) return;
       const isAdmin = currentSession && currentSession.role === 'admin';
       grid.innerHTML = notices.map((n) => {
-        const waText = encodeURIComponent(`*Balanza El Mingo - ${n.title}*\n${n.body}\nRuta 65 Km 391,3 - Laguna Alsina`);
+        const waText = encodeURIComponent(`*Balanza El Mingo - ${esc(n.title)}*\n${esc(n.body)}\nRuta 65 Km 391,3 - Laguna Alsina`);
         return `
           <article class="panel-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/15 text-sky-400 border border-sky-500/30">
-                  ${n.tag}
+                  ${esc(n.tag)}
                 </span>
-                <span class="text-[11px] text-slate-400">${n.date || ''}</span>
+                <span class="text-[11px] text-slate-400">${esc(n.date || '')}</span>
               </div>
-              <h3 class="text-base font-extrabold text-white leading-snug">${n.title}</h3>
-              <p class="text-xs text-slate-300 leading-relaxed">${n.body}</p>
+              <h3 class="text-base font-extrabold text-white leading-snug">${esc(n.title)}</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">${esc(n.body)}</p>
             </div>
             <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
               <a
@@ -989,75 +1031,387 @@
     };
 
     // ==================== AUTENTICACIÓN ====================
-    window.quickLogin = function (code) {
-      document.getElementById('accessCodeInput').value = code;
-      handleLogin();
+    function authMessage(message) {
+      const el = document.getElementById('authError');
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+    function credentials() {
+      return [document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value];
+    }
+    window.handleLogin = async () => {
+      try { await signInWithEmailAndPassword(auth, ...credentials()); }
+      catch { authMessage('No se pudo ingresar. Revisá tus datos.'); }
     };
-
-    window.handleLogin = async function () {
-      const raw = document.getElementById('accessCodeInput').value.trim().toUpperCase();
-      const errEl = document.getElementById('authError');
-      errEl.classList.add('hidden');
-
-      if (!raw) {
-        errEl.textContent = 'Ingresá tu código de suscriptor o clave de administrador.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      if (raw === ADMIN_KEY) {
-        currentSession = { role: 'admin', name: 'Administrador Balanza El Mingo', plate: 'ADMIN', code: ADMIN_KEY, expires: '2099-12-31' };
-        localStorage.setItem('fc_session', JSON.stringify(currentSession));
-        initApp();
-        return;
-      }
-
-      const sub = subscribers.find(s => (s.code || '').toUpperCase() === raw);
-      if (!sub) {
-        errEl.textContent = 'Código no encontrado. Pedí tu suscripción ($10.000/mes) en Balanza El Mingo.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const today = new Date().toISOString().slice(0, 10);
-      if (sub.expires < today) {
-        errEl.textContent = `Tu suscripción (${sub.code}) venció el ${sub.expires}. Renovala por $10.000/mes.`;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      // Bloqueo a 1 solo celular (excepto el código de prueba DEMO-2026)
-      if (sub.code !== 'DEMO-2026') {
-        if (sub.deviceId && sub.deviceId !== deviceId) {
-          errEl.textContent = 'Este código ya está vinculado a otro celular. Si cambiaste de teléfono, pedí liberar tu acceso en Balanza El Mingo.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        if (!sub.deviceId) {
-          sub.deviceId = deviceId;
-          try {
-            if (sub.id) {
-              await setDoc(doc(db, 'subscribers', String(sub.id)), { deviceId }, { merge: true });
-            }
-          } catch (e) {
-            localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-          }
-        }
-      }
-
-      currentSession = { role: 'user', ...sub };
-      localStorage.setItem('fc_session', JSON.stringify(currentSession));
-      initApp();
+    window.registerAccount = async () => {
+      try { await createUserWithEmailAndPassword(auth, ...credentials()); }
+      catch { authMessage('No se pudo crear la cuenta. Usá un correo válido y una contraseña segura.'); }
     };
-
-    window.logout = function () {
-      currentSession = null;
-      localStorage.removeItem('fc_session');
+    window.sendAdminVerification = async () => {
+      try {
+        const user=auth.currentUser;
+        if(!user || user.email?.toLowerCase()!==ADMIN_EMAIL) return authMessage('Iniciá sesión con el correo de administración.');
+        if(user.emailVerified) return authMessage('Tu correo ya está verificado.');
+        await sendEmailVerification(user);
+        authMessage('Enviamos un enlace de verificación. Revisá tu correo y luego presioná «Ya verifiqué mi correo».');
+      } catch { authMessage('No se pudo enviar la verificación. Intentá más tarde.'); }
+    };
+    window.refreshAdminVerification = async () => {
+      try {
+        if(!auth.currentUser) return authMessage('Primero iniciá sesión.');
+        await auth.currentUser.reload();
+        await auth.currentUser.getIdToken(true);
+        if(!auth.currentUser.emailVerified) return authMessage('Tu correo todavía no figura como verificado.');
+        window.location.reload();
+      } catch {authMessage('No se pudo actualizar la verificación del correo.');}
+    };
+    window.resetPassword = async () => {
+      try { await sendPasswordResetEmail(auth, credentials()[0]); authMessage('Si existe la cuenta, recibirás instrucciones por correo.'); }
+      catch { authMessage('No se pudo procesar la solicitud.'); }
+    };
+    function hideSession() {
+      if(companyUnsubscribe) companyUnsubscribe(); companyUnsubscribe=null;
+      if(membershipUnsubscribe) membershipUnsubscribe(); membershipUnsubscribe=null;
+      companyContext = null; document.getElementById('employeeList').replaceChildren(); document.getElementById('companyOwnerControls').classList.add('hidden'); document.getElementById('companyStatus').textContent='';
+      document.getElementById('companyJoin').classList.add('hidden');
+      clearRecordScope();
+      finance = [];
+      fleet = {type:'particular',name:'',trucks:[],drivers:[]};
+      currentSession = null; subscribers = []; tripHistory = []; userParams = {...defaultParams}; lastCalc = {};
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
-      renderNotices();
-    };
+      renderSubscribers(); renderHistory(); renderNotices();
+    }
+    window.logout = async () => { await signOut(auth); };
+    onAuthStateChanged(auth, user => {
+      const generation = ++authGeneration;
+      if (stopSubs) stopSubs(); if (stopLicense) stopLicense();
+      stopSubs = stopLicense = null;
+      hideSession();
+      if (!user) return;
+      document.getElementById('loginPassword').value = '';
+      const activate = async (role, license) => {
+        try {
+          const snap = await getDoc(doc(db,'accounts',user.uid));
+          if (generation !== authGeneration || auth.currentUser?.uid!==user.uid) return;
+          const data = snap.data() || {};
+          fleet = {type:'particular',name:'',trucks:[],drivers:[],...(data.fleet || {})};
+          userParams = {...defaultParams,...(data.params || {})};
+          currentSession = {uid:user.uid, role, name:user.email, plate:'', expires:license?.expires || ''};
+          selectRecordScope('accounts',user.uid,data.finance,data.history);
+          initApp(); switchTab('cotizador');
+        } catch { if(generation!==authGeneration)return; hideSession(); authMessage('No se pudo cargar la cuenta.'); }
+      };
+      if (user.email?.toLowerCase() === ADMIN_EMAIL) {
+        if (!user.emailVerified) {
+          authMessage('Para administrar, verificá el correo electrónico '+ADMIN_EMAIL+' y presioná «Ya verifiqué».');
+          return;
+        }
+        activate('admin');
+        stopSubs = onSnapshot(collection(db,'subscribers'), snap => {
+          subscribers = snap.docs.map(d=>({...d.data(),id:d.id})).filter(d=>d.id !== 'demo-sub');
+          renderSubscribers();
+        },()=>authMessage('No se pudieron cargar suscripciones.'));
+      } else {
+        stopLicense = onSnapshot(doc(db,'subscribers',user.uid), snap => {
+          const license = snap.data();
+          if(generation!==authGeneration)return;
+          if (!license || !license.expiresAt || license.expiresAt.toMillis() <= Date.now()) {
+            if(companyContext){
+              // La empresa puede dar acceso a empleados sin licencia particular.
+              if(companyContext.id!==user.uid)return;
+            }
+            hideSession();
+            authMessage('Suscripción pendiente o vencida. Tu identificador para activar: '+user.uid);
+            document.getElementById('companyJoin').classList.remove('hidden');
+            return;
+          }
+          if(companyContext){
+            if(companyContext.id===user.uid){
+              currentSession.expires=license.expires||'';
+              document.getElementById('userBadge').textContent='EMPRESA ACTIVA · Vence '+currentSession.expires;
+            }
+            return;
+          }
+          if(currentSession?.uid===user.uid && currentSession.role==='user'){
+            currentSession.expires=license.expires||'';
+            document.getElementById('userBadge').textContent='ACTIVO · Vence '+currentSession.expires;
+            return;
+          }
+          activate('user',license);
+        },()=>authMessage('No se pudo verificar la suscripción.'));
+      }
+    });
+    async function saveAccount(field,value) {
+      if (!currentSession || auth.currentUser?.uid !== currentSession.uid) throw Error('Sesión inválida');
+      if(companyContext){
+        if(companyContext.role==='reader'||(companyContext.role==='operator'&&!['finance','history'].includes(field))) throw Error('Sin permiso');
+        await setDoc(doc(db,'companies',companyContext.id),{[field]:value},{merge:true});
+      } else await setDoc(doc(db,'accounts',currentSession.uid),{[field]:value},{merge:true});
+    }
 
+    function recordCollection(type) {
+      const ctx=recordScope;
+      if(!ctx || !currentSession || auth.currentUser?.uid!==currentSession.uid) throw Error('Sesión no válida para registros');
+      if(ctx.type==='companies' && (!companyContext || companyContext.id!==ctx.id)) throw Error('Espacio empresarial inactivo');
+      return collection(db,ctx.type,ctx.id,type);
+    }
+    function mergeRecords(){
+      finance=[...legacyFinance.map((x,i)=>({...x,id:'legacy-finance-'+i,__legacy:true})),...liveFinance];
+      tripHistory=[...liveTrips,...legacyTrips.map((x,i)=>({...x,id:'legacy-trip-'+i,__legacy:true}))];
+      if(currentSession){renderFinance();renderHistory();}
+    }
+    function clearRecordScope(){
+      recordUnsubscribers.forEach(stop=>stop());
+      recordUnsubscribers=[];
+      recordScope=null;
+      legacyFinance=[];legacyTrips=[];liveFinance=[];liveTrips=[];
+      finance=[];tripHistory=[];
+    }
+    function selectRecordScope(type,id,oldFinance,oldTrips){
+      const key=type+'/'+id;
+      legacyFinance=Array.isArray(oldFinance)?oldFinance:[];
+      legacyTrips=Array.isArray(oldTrips)?oldTrips:[];
+      if(recordScope?.key===key){mergeRecords();return;}
+      clearRecordScope();
+      recordScope={type,id,key};
+      // Los registros históricos anteriores quedan visibles, sin modificarlos ni borrarlos.
+      legacyFinance=Array.isArray(oldFinance)?oldFinance:[];
+      legacyTrips=Array.isArray(oldTrips)?oldTrips:[];
+      mergeRecords();
+      const target=recordScope;
+      for(const [typeName,field] of [['movements','finance'],['trips','trips']]){
+        const stop=onSnapshot(collection(db,type,id,typeName),snap=>{
+          if(recordScope!==target)return;
+          const list=snap.docs.map(d=>({...d.data(),id:d.id,__legacy:false}));
+          if(field==='finance')liveFinance=list;
+          else liveTrips=list.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+          mergeRecords();
+        },err=>{
+          if(recordScope!==target)return;
+          console.error('Error de permisos al leer registros:',err);
+          alert('No se pudieron consultar los registros en la nube. Verificá las reglas de Firebase Test.');
+        });
+        recordUnsubscribers.push(stop);
+      }
+    }
+    let fleetBusy = false;
+    async function persistFleet(next) {
+      if (companyContext && companyContext.role!=='owner') return alert('No tenés permiso para modificar la flota compartida.');
+      const status=document.getElementById('fleetSaveStatus');
+      if (fleetBusy) { status.textContent='Guardado anterior en curso. Intentá nuevamente.'; return; }
+      if (!currentSession) { status.textContent='Necesitás iniciar sesión.'; return; }
+      fleetBusy = true;
+      const uid = currentSession.uid;
+      status.textContent='Guardando en Firebase…';
+      const button=document.getElementById('saveFleetProfileButton');
+      button.disabled=true;
+      try {
+        await saveAccount('fleet',next);
+        if (currentSession?.uid === uid) {
+          fleet = next; renderFleet();
+          status.textContent='✓ Guardado correctamente en Firebase.';
+          status.className='text-xs text-emerald-400';
+        }
+      } catch (error) {
+        status.textContent='✕ No se pudo guardar. Verificá tu conexión y suscripción.';
+        status.className='text-xs text-rose-400';
+        console.error('Error al guardar flota:',error);
+      } finally { fleetBusy = false; button.disabled=false; }
+    }
+    window.saveFleetProfile = () => persistFleet({...fleet,type:document.getElementById('fleetType').value,name:document.getElementById('fleetName').value.trim()});
+    window.addFleetItem = kind => {
+      if (companyContext && companyContext.role!=='owner') return alert('Solo el dueño puede modificar la flota compartida.');
+      if (!['trucks','drivers'].includes(kind)) return;
+      const plate = document.getElementById('fleetPlate').value.trim().toUpperCase();
+      const model = document.getElementById('fleetModel').value.trim();
+      const name = document.getElementById('fleetDriver').value.trim();
+      if (kind === 'trucks' && (!plate || !model || fleet.trucks.some(t=>t.plate===plate))) return alert('Ingresá una patente única y el modelo.');
+      if (kind === 'drivers' && !name) return alert('Ingresá el nombre.');
+      if (fleet[kind].length >= 100) return alert('Límite de 100 registros.');
+      persistFleet({...fleet,[kind]:[...fleet[kind],kind==='trucks'?{plate,model}:{name}]});
+    };
+    window.removeFleetItem = (kind,i) => {
+      if (companyContext && companyContext.role!=='owner') return alert('Solo el dueño puede eliminar vehículos y choferes.');
+      if (!['trucks','drivers'].includes(kind) || !confirm('¿Eliminar registro?')) return;
+      persistFleet({...fleet,[kind]:fleet[kind].filter((_,j)=>j!==i)});
+    };
+    function renderFleet() {
+      const shared=!!companyContext;
+      const canEdit=!shared||companyContext.role==='owner';
+      document.getElementById('fleetModeNotice').textContent = shared
+        ? 'FLOTA COMPARTIDA: '+(fleet.name||'Empresa')+' · Tu rol: '+companyContext.role+'. Los cambios autorizados se guardan para todos los miembros.'
+        : 'FLOTA PERSONAL: estos camiones solo pertenecen a tu usuario. Para que los vea un empleado, entrá primero en Empresa → Abrir empresa y después agregá el camión.';
+      for(const id of ['fleetType','fleetName','saveFleetProfileButton','fleetPlate','fleetModel','fleetDriver','fleetAddTruckButton','fleetAddDriverButton'])
+        document.getElementById(id).disabled=!canEdit;
+      document.getElementById('fleetType').value = fleet.type;
+      document.getElementById('fleetName').value = fleet.name;
+      for (const [kind,id] of [['trucks','fleetTrucks'],['drivers','fleetDrivers']]) {
+        const el = document.getElementById(id);
+        el.replaceChildren();
+        fleet[kind].forEach((item,i)=>{
+          const row = document.createElement('div'); row.className='flex justify-between p-3 bg-slate-900 rounded-xl';
+          const label = document.createElement('span'); label.textContent = kind==='trucks'?item.plate+' · '+item.model:item.name;
+          const button = document.createElement('button'); button.textContent='Eliminar'; button.className='text-rose-400'; button.disabled=!canEdit; button.onclick=()=>removeFleetItem(kind,i);
+          row.append(label,button); el.append(row);
+        });
+      }
+    }
+    const localDay = () => new Date().toLocaleDateString('sv-SE',{timeZone:'America/Argentina/Buenos_Aires'});
+    window.renderFinanceFields = () => document.getElementById('finLiters').classList.toggle('hidden',document.getElementById('finKind').value!=='combustible');
+    async function persistFinance(entry) {
+      if(!currentSession||financeBusy)return;
+      if(companyContext?.role==='reader') return alert('Los lectores no pueden registrar movimientos.');
+      financeBusy=true;
+      try{
+        await addDoc(recordCollection('movements'),{...entry,createdBy:auth.currentUser.uid,createdAt:serverTimestamp()});
+        document.getElementById('finAmount').value='';
+        document.getElementById('finLiters').value='';
+        document.getElementById('finNote').value='';
+      }catch(err){console.error('No se guardó el movimiento:',err);alert('No se pudo registrar el movimiento en Firebase.');}
+      finally{financeBusy=false;}
+    }
+    window.addFinance = () => {
+      const plate=document.getElementById('finTruck').value, date=document.getElementById('finDate').value, kind=document.getElementById('finKind').value;
+      const amount=Number(document.getElementById('finAmount').value), liters=kind==='combustible'?Number(document.getElementById('finLiters').value):0;
+      const note=document.getElementById('finNote').value.trim();
+      if(!fleet.trucks.some(t=>t.plate===plate)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!['ingreso','combustible','mantenimiento','gasto'].includes(kind)||!Number.isFinite(amount)||amount<=0||amount>1e12||(kind==='combustible'&&(!Number.isFinite(liters)||liters<=0))) return alert('Completá camión, fecha, importe y litros cuando corresponda.');
+      persistFinance({plate,date,kind,amount,liters,note});
+    };
+    window.removeFinance = async id => {
+      if(companyContext && companyContext.role!=='owner') return alert('Solo el dueño puede eliminar movimientos compartidos.');
+      if(id.startsWith('legacy-finance-'))return alert('Este movimiento es anterior a la actualización. Se conserva sin modificaciones para evitar perder información.');
+      if(!confirm('¿Eliminar este movimiento?'))return;
+      try{await deleteDoc(doc(recordCollection('movements'),id));}
+      catch(err){console.error(err);alert('No se pudo eliminar el movimiento.');}
+    };
+    window.renderFinance = function(){
+      const month=document.getElementById('finMonth'),date=document.getElementById('finDate');
+      if(!month.value) month.value=localDay().slice(0,7); if(!date.value) date.value=localDay();
+      const truck=document.getElementById('finTruck'),filter=document.getElementById('finFilter');
+      const fill=(el,values,all)=>{const prev=el.value;el.replaceChildren();if(all)el.add(new Option('Toda la flota',''));values.forEach(p=>el.add(new Option(p,p)));if([...el.options].some(o=>o.value===prev))el.value=prev;};
+      fill(truck,fleet.trucks.map(t=>t.plate),false);fill(filter,[...new Set([...fleet.trucks.map(t=>t.plate),...finance.map(x=>x.plate)])],true);
+      const rows=finance.filter(x=>x.date.startsWith(month.value)&&(!filter.value||x.plate===filter.value)).sort((a,b)=>b.date.localeCompare(a.date));
+      const sum=k=>rows.filter(x=>x.kind===k).reduce((n,x)=>n+Number(x.amount),0);
+      const income=sum('ingreso'),fuel=sum('combustible'),maint=sum('mantenimiento'),other=sum('gasto'),out=fuel+maint+other;
+      const summary=document.getElementById('finSummary');summary.replaceChildren();
+      for(const [label,value] of [['Ingresos',income],['Combustible',fuel],['Mantenimiento',maint],['Otros gastos',other],['Egresos',out],['Resultado registrado',income-out]]){
+        const el=document.createElement('div');el.className='bg-slate-900 rounded-xl p-3';el.textContent=label+': '+fmtMoney(value);summary.append(el);
+      }
+      const metric=(label,value)=>{const el=document.createElement('div');el.className='bg-slate-900 rounded-xl p-3';el.textContent=label+': '+value;summary.append(el);};
+      metric('Margen registrado',income>0?fmtDec((income-out)/income*100,1)+'%':'Sin ingresos');
+      const liters=rows.filter(x=>x.kind==='combustible').reduce((n,x)=>n+Number(x.liters||0),0);
+      metric('Litros cargados',fmtDec(liters,1)+' L');
+      metric('Precio medio por litro',liters>0?fmtMoney(fuel/liters):'Sin cargas');
+      const bars=document.getElementById('finBars');bars.replaceChildren();
+      const bar=(parent,label,value,max,color)=>{
+        const row=document.createElement('div');const title=document.createElement('div');title.className='text-xs text-slate-300';title.textContent=label+' · '+fmtMoney(value);
+        const track=document.createElement('div');track.className='h-3 bg-slate-800 rounded-full overflow-hidden';
+        const fill=document.createElement('div');fill.className='h-full rounded-full '+color;fill.style.width=(max>0?Math.min(100,Math.max(0,value/max*100)):0)+'%';track.append(fill);row.append(title,track);parent.append(row);
+      };
+      for(const [label,value,color] of [['Combustible',fuel,'bg-sky-500'],['Mantenimiento',maint,'bg-amber-500'],['Otros gastos',other,'bg-slate-400']])bar(bars,label,value,out,color);
+      const totals=items=>items.reduce((a,x)=>{if(x.kind==='ingreso')a.income+=Number(x.amount);else a.out+=Number(x.amount);return a;},{income:0,out:0});
+      const trend=document.getElementById('finTrend');trend.replaceChildren();
+      const months=[];
+      const [year,m]=month.value.split('-').map(Number);
+      for(let i=5;i>=0;i--){const d=new Date(Date.UTC(year,m-1-i,1));const key=d.toISOString().slice(0,7);months.push({key,...totals(finance.filter(x=>x.date.startsWith(key)&&(!filter.value||x.plate===filter.value)))});}
+      const max=Math.max(0,...months.flatMap(x=>[x.income,x.out]));
+      for(const x of months){const group=document.createElement('div');group.className='space-y-1';const label=document.createElement('p');label.className='text-xs font-bold';label.textContent=x.key+' · Resultado '+fmtMoney(x.income-x.out);group.append(label);bar(group,'Ingresos',x.income,max,'bg-emerald-500');bar(group,'Egresos',x.out,max,'bg-rose-500');trend.append(group);}
+      const ranking=document.getElementById('finRanking');ranking.replaceChildren();
+      const monthly=finance.filter(x=>x.date.startsWith(month.value));
+      const plates=[...new Set([...fleet.trucks.map(t=>t.plate),...monthly.map(x=>x.plate)])];
+      const stats=plates.map(plate=>({plate,...totals(monthly.filter(x=>x.plate===plate))})).sort((a,b)=>(b.income-b.out)-(a.income-a.out));
+      const table=document.createElement('table');table.className='w-full text-xs text-left';
+      const header=table.createTHead().insertRow();for(const title of ['Patente','Ingresos','Egresos','Resultado','Margen']){const th=document.createElement('th');th.className='p-2';th.textContent=title;header.append(th);}
+      const body=table.createTBody();for(const x of stats){const row=body.insertRow();for(const value of [x.plate,fmtMoney(x.income),fmtMoney(x.out),fmtMoney(x.income-x.out),x.income>0?fmtDec((x.income-x.out)/x.income*100,1)+'%':'—']){const cell=row.insertCell();cell.className='p-2 whitespace-nowrap';cell.textContent=value;}}
+      ranking.append(table);
+      const list=document.getElementById('finRows');list.replaceChildren();
+      rows.forEach(x=>{const row=document.createElement('div');row.className='flex justify-between gap-2 bg-slate-900 rounded-xl p-3 text-xs';const label=document.createElement('span');label.textContent=[x.date,x.plate,x.kind,fmtMoney(x.amount),x.liters?x.liters+' L':'',x.note].filter(Boolean).join(' · ');const b=document.createElement('button');b.textContent='Eliminar';b.className='text-rose-400';b.disabled=!!x.__legacy||(!!companyContext&&companyContext.role!=='owner');b.onclick=()=>removeFinance(x.id);row.append(label,b);list.append(row);});
+      renderFinanceFields();
+    };
+    let companyContext = null;
+    let companyUnsubscribe = null;
+    let membershipUnsubscribe = null;
+    const validCompanyId = id => /^[A-Za-z0-9_-]{1,128}$/.test(id);
+    window.createCompany = async () => {
+      const uid=auth.currentUser?.uid;
+      if(!uid || !currentSession || fleet.type!=='empresa') return alert('Guardá primero un perfil de empresa.');
+      try {
+        const ref=doc(db,'companies',uid);
+        if(!(await getDoc(ref)).exists()) await setDoc(ref,{name:fleet.name, fleet: {type:'empresa',name:fleet.name,trucks:[],drivers:[]}, finance:[],history:[]});
+        document.getElementById('companyId').value=uid;
+        await openCompany();
+      } catch { alert('No se pudo crear la empresa.'); }
+    };
+    window.joinCompany = async () => {
+      const id=document.getElementById('joinCompanyId').value.trim();
+      if(!auth.currentUser) return authMessage('Primero iniciá sesión con tu correo.');
+      if(!validCompanyId(id)) return authMessage('Ingresá el identificador de la empresa.');
+      document.getElementById('companyId').value=id;
+      await openCompany();
+      if(!companyContext) authMessage('No tenés acceso a esa empresa. El dueño debe asignarte un rol.');
+    };
+    window.openCompany = async () => {
+      const uid=auth.currentUser?.uid, id=document.getElementById('companyId').value.trim();
+      if(!uid||!validCompanyId(id)) return alert('Identificador inválido.');
+      if(companyUnsubscribe) companyUnsubscribe(); companyUnsubscribe=null;
+      if(membershipUnsubscribe) membershipUnsubscribe(); membershipUnsubscribe=null;
+      companyContext=null;
+      document.getElementById('companyOwnerControls').classList.add('hidden');
+      document.getElementById('employeeList').replaceChildren();
+      try {
+        const snap=await getDoc(doc(db,'companies',id));
+        if(!snap.exists()||auth.currentUser?.uid!==uid) { alert('No se encontró la empresa o cambió la sesión.'); return; }
+        const role=uid===id?'owner':(await getDoc(doc(db,'companies',id,'members',uid))).data()?.role;
+        if(!['owner','operator','reader'].includes(role)||auth.currentUser?.uid!==uid) { alert('No tenés permiso para acceder a esta empresa.'); return; }
+        if(companyUnsubscribe) companyUnsubscribe();
+        companyContext={id,uid,role};
+        const ctx=companyContext;
+        const apply=data=>{
+          if(companyContext!==ctx||auth.currentUser?.uid!==uid)return;
+          fleet={type:'empresa',name:data.name||'',trucks:[],drivers:[],...(data.fleet||{})};
+          userParams={...defaultParams,...(data.params||{})};
+          currentSession={uid,role:'user',name:auth.currentUser.email,plate:'',expires:''};
+          selectRecordScope('companies',id,data.finance,data.history);
+          initApp();renderFleet();renderFinance();renderHistory();
+        };
+        apply(snap.data()); switchTab('empresa');
+        companyUnsubscribe=onSnapshot(doc(db,'companies',id),next=>{if(next.exists())apply(next.data());else {hideSession();authMessage('La empresa ya no está disponible.');}},()=>{hideSession();authMessage('Acceso empresarial no disponible.');});
+        if(role!=='owner'){
+          membershipUnsubscribe=onSnapshot(doc(db,'companies',id,'members',uid),memberSnap=>{
+            if(companyContext!==ctx) return;
+            const nextRole=memberSnap.data()?.role;
+            if(!memberSnap.exists() || !['operator','reader'].includes(nextRole)){
+              hideSession();
+              authMessage('El dueño revocó tu acceso empresarial. Ya no podés consultar sus datos.');
+              alert('El dueño revocó tu acceso empresarial. Los datos compartidos ya no están disponibles.');
+            } else if(nextRole!==ctx.role){
+              ctx.role=nextRole;
+              document.getElementById('companyStatus').textContent=(snap.data().name||'Empresa')+' · '+id+' · '+nextRole;
+              renderFleet();
+            }
+          },()=>{
+            if(companyContext!==ctx) return;
+            hideSession();
+            authMessage('No se pudo verificar tu permiso empresarial.');
+          });
+        }
+        document.getElementById('companyStatus').textContent=(snap.data().name||'Empresa')+' · '+id+' · '+role;
+        if(role==='owner'){document.getElementById('companyOwnerControls').classList.remove('hidden');await refreshEmployees();}
+      } catch { alert('No tenés acceso a esta empresa, o no se pudo consultar Firebase.'); }
+    };
+    async function refreshEmployees(){
+      const ctx=companyContext;if(!ctx||ctx.role!=='owner')return;
+      const snap=await getDocs(collection(db,'companies',ctx.id,'members'));
+      if(companyContext!==ctx)return;
+      const list=document.getElementById('employeeList');list.replaceChildren();
+      snap.forEach(d=>{const row=document.createElement('div');row.className='flex gap-2 justify-between text-xs p-2';const label=document.createElement('span');label.textContent=d.id+' · '+d.data().role;const b=document.createElement('button');b.textContent='Revocar';b.onclick=async()=>{if(companyContext!==ctx||!confirm('¿Revocar acceso?'))return;try{await deleteDoc(doc(db,'companies',ctx.id,'members',d.id));await refreshEmployees();}catch{alert('No se pudo revocar.');}};row.append(label,b);list.append(row);});
+    }
+    window.saveEmployee=async()=>{
+      const ctx=companyContext,uid=document.getElementById('employeeUid').value.trim(),role=document.getElementById('employeeRole').value;
+      if(!ctx||ctx.role!=='owner'||ctx.uid!==auth.currentUser?.uid||!validCompanyId(uid)||uid===ctx.id||!['operator','reader'].includes(role))return alert('Datos inválidos.');
+      try{await setDoc(doc(db,'companies',ctx.id,'members',uid),{role});await refreshEmployees();}catch{alert('No se pudo asignar el permiso.');}
+    };
     function initApp() {
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
@@ -1081,7 +1435,10 @@
     }
 
     window.switchTab = function (tabName) {
-      ['cotizador', 'parametros', 'historial', 'admin'].forEach(t => {
+      if (!currentSession || (tabName === 'admin' && currentSession.role !== 'admin')) return;
+      if (tabName === 'flota') renderFleet();
+      if (tabName === 'finanzas') renderFinance();
+      ['cotizador', 'parametros', 'historial', 'flota', 'finanzas', 'empresa', 'admin'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
         const btn = document.getElementById('tab-' + t);
         btn.className = 'tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold bg-slate-900 text-slate-400 hover:text-white whitespace-nowrap';
@@ -1148,7 +1505,7 @@
       userParams.annualMaint = parseFloat(document.getElementById('pAnnualMaint').value) || 0;
       userParams.annualKm = parseFloat(document.getElementById('pAnnualKm').value) || 1;
 
-      localStorage.setItem('fc_user_params', JSON.stringify(userParams));
+      saveAccount('params',userParams).catch(()=>alert('No se guardaron los parámetros en la nube.'));
       loadParamsIntoForm();
       calculateTrip();
     };
@@ -1264,10 +1621,13 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
-    window.saveTripToHistory = function () {
-      tripHistory.unshift({ ...lastCalc });
-      localStorage.setItem('fc_history', JSON.stringify(tripHistory));
-      renderHistory();
+    window.saveTripToHistory = async function () {
+      if(companyContext?.role==='reader') return alert('Los lectores no pueden guardar viajes.');
+      if(!currentSession)return;
+      try {
+        const data={...lastCalc,route:String(lastCalc.route||'').slice(0,200)};
+        await addDoc(recordCollection('trips'),{...data,createdBy:auth.currentUser.uid,createdAt:serverTimestamp()});
+      }catch(err){console.error(err);alert('No se guardó el viaje en Firebase.');return;}
       const toast = document.getElementById('saveToast');
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 2500);
@@ -1281,8 +1641,8 @@
       }
       tbody.innerHTML = tripHistory.map(t => `
         <tr>
-          <td class="py-2 px-2 text-slate-400">${t.date}</td>
-          <td class="py-2 px-2 font-semibold text-white">${t.route}</td>
+          <td class="py-2 px-2 text-slate-400">${esc(t.date)}</td>
+          <td class="py-2 px-2 font-semibold text-white">${esc(t.route)}</td>
           <td class="py-2 px-2 text-right text-slate-300">${fmtInt(t.totalKm)}</td>
           <td class="py-2 px-2 text-right text-white">${fmtMoney(t.gross)}</td>
           <td class="py-2 px-2 text-right text-rose-400">${fmtMoney(t.totalCost)}</td>
@@ -1291,10 +1651,18 @@
       `).join('');
     }
 
-    window.clearHistory = function () {
-      tripHistory = [];
-      localStorage.setItem('fc_history', JSON.stringify(tripHistory));
-      renderHistory();
+    window.clearHistory = async function () {
+      if(companyContext && companyContext.role!=='owner') return alert('Solo el dueño puede borrar viajes compartidos.');
+      if(legacyTrips.length) return alert('Tenés viajes del formato anterior. No se borrarán automáticamente; exportá tus datos antes de migrarlos.');
+      if(!confirm('¿Eliminar todos los viajes guardados en este espacio? Esta acción no se puede deshacer.'))return;
+      try {
+        const snap=await getDocs(recordCollection('trips'));
+        for(let i=0;i<snap.docs.length;i+=400){
+          const batch=writeBatch(db);
+          snap.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));
+          await batch.commit();
+        }
+      }catch(err){console.error(err);alert('No se pudo completar el borrado del historial.');}
     };
 
     window.exportHistoryCSV = function () {
@@ -1334,94 +1702,81 @@
       setTimeout(() => toast.classList.add('hidden'), 2500);
     };
 
-    window.addSubscriber = async function () {
-      const name = document.getElementById('newSubName').value.trim();
-      const plate = document.getElementById('newSubPlate').value.trim().toUpperCase();
-      const code = document.getElementById('newSubCode').value.trim().toUpperCase();
-      if (!name || !plate || !code) return;
-
-      const expires = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-      const subData = { name, plate, code, expires };
-
-      try {
-        await addDoc(collection(db, 'subscribers'), subData);
-      } catch (e) {
-        subscribers.unshift({ id: String(Date.now()), ...subData });
-        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-        renderSubscribers();
-      }
-
-      document.getElementById('newSubName').value = '';
-      document.getElementById('newSubPlate').value = '';
-      document.getElementById('newSubCode').value = '';
+    const subscriberState = s => {
+      if(s.status==='suspended')return 'suspended';
+      const expiry=s.expiresAt?.toMillis?.() ?? Date.parse(s.expires||'');
+      return Number.isFinite(expiry)&&expiry>Date.now()?'active':'expired';
     };
-
-    window.renewSubscriber = async function (idx) {
-      const sub = subscribers[idx];
-      if (!sub) return;
-      const base = Math.max(Date.now(), new Date(sub.expires).getTime());
-      const newExpires = new Date(base + 30 * 86400000).toISOString().slice(0, 10);
-      sub.expires = newExpires;
-
-      try {
-        if (sub.id) {
-          await setDoc(doc(db, 'subscribers', String(sub.id)), { expires: newExpires }, { merge: true });
-        }
-      } catch (e) {
-        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-        renderSubscribers();
-      }
+    const subscriberLabels={active:'Activo',expired:'Vencido',suspended:'Suspendido'};
+    const validSubscriberEmail=mail=>!mail||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);
+    window.addSubscriber=async()=>{
+      if(currentSession?.role!=='admin')return;
+      const id=document.getElementById('newSubCode').value.trim();
+      const name=document.getElementById('newSubName').value.trim();
+      const plate=document.getElementById('newSubPlate').value.trim().toUpperCase();
+      const email=document.getElementById('newSubEmail').value.trim().toLowerCase();
+      if(!/^[A-Za-z0-9_-]{20,128}$/.test(id)||!name)return alert('Ingresá el UID y nombre. El UID se necesita solo al dar de alta.');
+      if(!validSubscriberEmail(email))return alert('Correo inválido.');
+      try{
+        const ref=doc(db,'subscribers',id);
+        if((await getDoc(ref)).exists())return alert('Este cliente ya existe. Buscalo en la tabla para renovarlo.');
+        const expiresAt=new Date(Date.now()+30*86400000);
+        await setDoc(ref,{name,plate,email,status:'active',expiresAt,expires:expiresAt.toISOString().slice(0,10)});
+        for(const key of ['newSubCode','newSubName','newSubPlate','newSubEmail'])document.getElementById(key).value='';
+      }catch(err){console.error(err);alert('No se pudo activar la cuenta.');}
     };
-
-    window.removeSubscriber = async function (idx) {
-      const sub = subscribers[idx];
-      if (!sub) return;
-      try {
-        if (sub.id) {
-          await deleteDoc(doc(db, 'subscribers', String(sub.id)));
-        }
-      } catch (e) {
-        subscribers.splice(idx, 1);
-        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-        renderSubscribers();
-      }
+    window.renewSubscriber=async idx=>{
+      const sub=subscribers[idx];if(!sub||currentSession?.role!=='admin')return;
+      const state=subscriberState(sub);
+      const base=state==='active'?Math.max(Date.now(),sub.expiresAt?.toMillis?.()||0):Date.now();
+      const expiresAt=new Date(base+30*86400000);
+      if(!confirm((state==='suspended'?'Reactivar':'Renovar')+' a '+(sub.name||sub.email||sub.id)+' por 30 días? ¿Verificaste el pago?'))return;
+      try{await setDoc(doc(db,'subscribers',sub.id),{status:'active',expiresAt,expires:expiresAt.toISOString().slice(0,10)},{merge:true});}
+      catch(err){console.error(err);alert('No se pudo renovar o reactivar.');}
     };
-
-    window.resetSubscriberDevice = async function (idx) {
-      const sub = subscribers[idx];
-      if (!sub) return;
-      sub.deviceId = '';
-      try {
-        if (sub.id) {
-          await setDoc(doc(db, 'subscribers', String(sub.id)), { deviceId: '' }, { merge: true });
-        }
-      } catch (e) {
-        localStorage.setItem('fc_subscribers', JSON.stringify(subscribers));
-        renderSubscribers();
-      }
+    window.removeSubscriber=async idx=>{
+      const sub=subscribers[idx];if(!sub||currentSession?.role!=='admin'||subscriberState(sub)==='suspended')return;
+      if(!confirm('¿Suspender el acceso de '+(sub.name||sub.email||sub.id)+'? Los datos quedan guardados.'))return;
+      try{
+        // Fecha vencida corta el acceso también con las reglas Firebase ya publicadas.
+        await setDoc(doc(db,'subscribers',sub.id),{status:'suspended',suspendedAt:serverTimestamp(),expiresAt:new Date(0),expires:'1970-01-01'},{merge:true});
+      }catch(err){console.error(err);alert('No se pudo suspender.');}
     };
-
-    function renderSubscribers() {
-      const tbody = document.getElementById('subscribersTableBody');
-      if (!tbody) return;
-      tbody.innerHTML = subscribers.map((s, idx) => `
-        <tr>
-          <td class="py-2 px-2 font-semibold text-white">
-            ${s.name}
-            <span class="block text-[10px] font-normal ${s.deviceId ? 'text-sky-400' : 'text-slate-500'}">
-              ${s.deviceId ? '📱 Celular vinculado' : 'Sin vincular'}
-            </span>
-          </td>
-          <td class="py-2 px-2 text-slate-300">${s.plate}</td>
-          <td class="py-2 px-2 font-mono text-sky-400 font-bold">${s.code}</td>
-          <td class="py-2 px-2 text-slate-300">${s.expires}</td>
-          <td class="py-2 px-2 text-right space-x-2">
-            ${s.deviceId ? `<button onclick="resetSubscriberDevice(${idx})" class="text-amber-400 hover:underline font-semibold">Liberar Celu</button>` : ''}
-            <button onclick="renewSubscriber(${idx})" class="text-emerald-400 hover:underline font-semibold">+30d</button>
-            <button onclick="removeSubscriber(${idx})" class="text-rose-400 hover:underline font-semibold">Baja</button>
-          </td>
-        </tr>
-      `).join('');
+    window.editSubscriber=async idx=>{
+      const sub=subscribers[idx];if(!sub||currentSession?.role!=='admin')return;
+      const name=prompt('Nombre / empresa:',sub.name||'');if(name===null)return;
+      if(!name.trim())return alert('El nombre no puede quedar vacío.');
+      const email=prompt('Correo (opcional):',sub.email||'');if(email===null)return;
+      if(!validSubscriberEmail(email.trim()))return alert('Correo inválido.');
+      const plate=prompt('Patente (opcional):',sub.plate||'');if(plate===null)return;
+      try{await setDoc(doc(db,'subscribers',sub.id),{
+        name:name.trim().slice(0,120),email:email.trim().toLowerCase().slice(0,180),plate:plate.trim().toUpperCase().slice(0,20)
+      },{merge:true});}
+      catch(err){console.error(err);alert('No se pudieron actualizar los datos.');}
+    };
+    function renderSubscribers(){
+      const tbody=document.getElementById('subscribersTableBody');if(!tbody)return;
+      const search=(document.getElementById('subscriberSearch')?.value||'').trim().toLocaleLowerCase('es-AR');
+      const filter=document.getElementById('subscriberStatusFilter')?.value||'all';
+      const states=subscribers.map(subscriberState);
+      const count=state=>states.filter(s=>s===state).length;
+      document.getElementById('subscribersSummary').textContent=
+        'Total: '+subscribers.length+' · Activos: '+count('active')+' · Vencidos: '+count('expired')+' · Suspendidos: '+count('suspended');
+      const rows=subscribers.map((s,i)=>({s,i,state:states[i]})).filter(({s,state})=>
+        (filter==='all'||state===filter)&&(!search||[s.name,s.email,s.plate,s.id].some(v=>String(v||'').toLocaleLowerCase('es-AR').includes(search))));
+      tbody.innerHTML=rows.length?rows.map(({s,i,state})=>{
+        const color=state==='active'?'text-emerald-400':state==='expired'?'text-amber-400':'text-rose-400';
+        const action=state==='active'?'+30 días':state==='suspended'?'Reactivar 30 días':'Renovar 30 días';
+        const expiry=s.expiresAt?.toDate?.()?.toLocaleDateString('es-AR')||s.expires||'—';
+        return '<tr class="border-b border-slate-800/60">'+
+          '<td class="p-2"><strong>'+esc(s.name||'Sin nombre')+'</strong><p class="text-slate-500 text-[10px] break-all" title="Identificador interno">'+esc(s.id)+'</p></td>'+
+          '<td class="p-2">'+esc(s.email||'Sin correo')+'</td><td class="p-2">'+esc(s.plate||'—')+'</td>'+
+          '<td class="p-2 font-bold '+color+'">'+subscriberLabels[state]+'</td>'+
+          '<td class="p-2">'+(state==='suspended'?'—':esc(expiry))+'</td>'+
+          '<td class="p-2 text-right whitespace-nowrap"><button class="text-sky-400 mr-2" onclick="editSubscriber('+i+')">Editar</button>'+
+          '<button class="text-emerald-400 mr-2" onclick="renewSubscriber('+i+')">'+action+'</button>'+
+          (state==='suspended'?'':'<button class="text-rose-400" onclick="removeSubscriber('+i+')">Suspender</button>')+'</td></tr>';
+      }).join(''):'<tr><td colspan="6" class="p-5 text-center text-slate-400">No hay clientes que coincidan con la búsqueda.</td></tr>';
     }
 
     // Arranque inicial
