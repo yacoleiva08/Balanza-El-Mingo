@@ -315,7 +315,7 @@
         <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña" class="w-full p-3 rounded-xl bg-black border border-slate-700 text-white">
         <div id="companyJoin" class="hidden space-y-2">
           <input id="joinCompanyId" placeholder="Identificador de empresa" maxlength="128" class="w-full p-3 rounded-xl bg-black text-white">
-          <button type="button" onclick="document.getElementById('companyId').value=document.getElementById('joinCompanyId').value;openCompany()" class="p-3 rounded-xl bg-sky-500 text-black">Ingresar a empresa</button>
+          <button type="button" onclick="joinCompany()" class="p-3 rounded-xl bg-sky-500 text-black">Ingresar a empresa</button>
         </div>
         <p id="authError" class="hidden text-xs text-rose-400"></p>
         <button onclick="handleLogin()" class="w-full p-3 rounded-xl bg-sky-500 text-black font-bold">Ingresar</button>
@@ -1068,7 +1068,7 @@
           tripHistory = Array.isArray(data.history) ? data.history : [];
           currentSession = {uid:user.uid, role, name:user.email, plate:'', expires:license?.expires || ''};
           initApp(); switchTab('cotizador');
-        } catch { hideSession(); authMessage('No se pudo cargar la cuenta.'); }
+        } catch { if(generation!==authGeneration)return; hideSession(); authMessage('No se pudo cargar la cuenta.'); }
       };
       if (user.uid === ADMIN_UID) {
         activate('admin');
@@ -1080,12 +1080,13 @@
         stopLicense = onSnapshot(doc(db,'subscribers',user.uid), snap => {
           const license = snap.data();
           if (!license || !license.expiresAt || license.expiresAt.toMillis() <= Date.now()) {
-            ++authGeneration; hideSession(); authMessage('Suscripción pendiente o vencida. Tu identificador para activar: '+user.uid);
+            if(companyContext) return;
+            hideSession(); authMessage('Suscripción pendiente o vencida. Tu identificador para activar: '+user.uid);
             document.getElementById('companyJoin').classList.remove('hidden');
             return;
           }
           // Reautenticación al renovar una licencia pendiente.
-          if (generation !== authGeneration) { authMessage('Suscripción actualizada. Cerrá sesión y volvé a ingresar.'); return; }
+          if (generation !== authGeneration) return;
           activate('user',license);
         },()=>authMessage('No se pudo verificar la suscripción.'));
       }
@@ -1214,6 +1215,14 @@
         await openCompany();
       } catch { alert('No se pudo crear la empresa.'); }
     };
+    window.joinCompany = async () => {
+      const id=document.getElementById('joinCompanyId').value.trim();
+      if(!auth.currentUser) return authMessage('Primero iniciá sesión con tu correo.');
+      if(!validCompanyId(id)) return authMessage('Ingresá el identificador de la empresa.');
+      document.getElementById('companyId').value=id;
+      await openCompany();
+      if(!companyContext) authMessage('No tenés acceso a esa empresa. El dueño debe asignarte un rol.');
+    };
     window.openCompany = async () => {
       const uid=auth.currentUser?.uid, id=document.getElementById('companyId').value.trim();
       if(!uid||!validCompanyId(id)) return alert('Identificador inválido.');
@@ -1242,7 +1251,7 @@
         companyUnsubscribe=onSnapshot(doc(db,'companies',id),next=>{if(next.exists())apply(next.data());else hideSession();},()=>{hideSession();authMessage('Acceso empresarial no disponible.');});
         document.getElementById('companyStatus').textContent=(snap.data().name||'Empresa')+' · '+id+' · '+role;
         if(role==='owner'){document.getElementById('companyOwnerControls').classList.remove('hidden');await refreshEmployees();}
-      } catch { alert('Empresa no disponible o sin permiso.'); }
+      } catch { authMessage('Empresa no disponible o sin permiso.'); }
     };
     async function refreshEmployees(){
       const ctx=companyContext;if(!ctx||ctx.role!=='owner')return;
