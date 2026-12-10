@@ -323,10 +323,7 @@
         <button onclick="handleLogin()" class="w-full p-3 rounded-xl bg-sky-500 text-black font-bold">Ingresar</button>
         <button onclick="registerAccount()" class="w-full p-3 rounded-xl border border-sky-500 text-sky-400">Crear cuenta</button>
         <button onclick="resetPassword()" class="text-xs text-sky-400">Recuperar contraseña</button>
-        <div class="flex gap-3 flex-wrap text-xs">
-          <button onclick="sendAdminVerification()" class="text-sky-400">Verificar correo de administrador</button>
-          <button onclick="refreshAdminVerification()" class="text-emerald-400">Ya verifiqué mi correo</button>
-        </div>
+
         <button onclick="logout()" class="block text-xs text-slate-400">Cerrar sesión</button>
         <p class="text-xs text-slate-400">Pagos y activaciones se verifican manualmente por WhatsApp. No compartas tu contraseña ni datos bancarios por chat.</p>
       </div>
@@ -833,6 +830,7 @@
     const fmtDec = (v, d = 1) => (Number(v) || 0).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
     const ADMIN_EMAIL = 'balanzaelmingo@gmail.com';
+    const ADMIN_UID = '1FC5SyQ7ZbVmsBn22XI3E6L6E0X2';
     const auth = getAuth(app);
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     let stopSubs = null, stopLicense = null;
@@ -1114,11 +1112,7 @@
           initApp(); switchTab('cotizador');
         } catch { if(generation!==authGeneration)return; hideSession(); authMessage('No se pudo cargar la cuenta.'); }
       };
-      if (user.email?.toLowerCase() === ADMIN_EMAIL) {
-        if (!user.emailVerified) {
-          authMessage('Para administrar, verificá el correo electrónico '+ADMIN_EMAIL+' y presioná «Ya verifiqué».');
-          return;
-        }
+      if (user.uid === ADMIN_UID && user.email?.toLowerCase() === ADMIN_EMAIL) {
         activate('admin');
         stopSubs = onSnapshot(collection(db,'subscribers'), snap => {
           subscribers = snap.docs.map(d=>({...d.data(),id:d.id})).filter(d=>d.id !== 'demo-sub');
