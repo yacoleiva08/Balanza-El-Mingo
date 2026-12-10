@@ -7,7 +7,7 @@ import {
 import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, addDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 const projectId = 'demo-fletecalc-test';
-const adminId = 'admin-bal';
+const adminId = '1FC5SyQ7ZbVmsBn22XI3E6L6E0X2';
 const ownerId = 'company-owner';
 const employeeId = 'company-operator';
 const readerId = 'company-reader';
@@ -240,3 +240,10 @@ test('Email de otra persona aunque verificado NO puede crear licencias', async (
  const db=env.authenticatedContext('other-verified',{email:'otracasa@example.com',email_verified:true}).firestore();
  await assertFails(setDoc(doc(db,'subscribers','intruder'),{expiresAt:Timestamp.fromMillis(Date.now()+86400000)}));
 });
+
+ test('UID administrativo autorizado incluso sin correo verificado', async () => {
+ const db=env.authenticatedContext(adminId,{email:'balanzaelmingo@gmail.com',email_verified:false}).firestore();
+ await assertSucceeds(getDocs(collection(db,'subscribers')));
+ const other=env.authenticatedContext('wrong-uid',{email:'balanzaelmingo@gmail.com',email_verified:true}).firestore();
+ await assertFails(getDocs(collection(other,'subscribers')));
+ });

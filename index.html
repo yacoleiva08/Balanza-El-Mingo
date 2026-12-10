@@ -318,14 +318,12 @@
           <input id="joinCompanyId" placeholder="Identificador de empresa (solo empleados)" maxlength="128" class="w-full p-3 rounded-xl bg-black text-white">
           <button type="button" onclick="joinCompany()" class="p-3 rounded-xl bg-slate-700 text-white">Entrar como empleado</button>
         </div>
-        <p id="authError" class="hidden text-xs text-rose-400"></p>
+        <p id="authError" class="hidden text-xs text-rose-400" aria-live="polite"></p>
+        <div id="activationRequest" class="hidden rounded-xl border border-emerald-700 p-3 space-y-2"><p class="text-sm font-bold text-white">Activá o renová tu suscripción</p><p class="text-xs text-slate-300">Transferí $10.000 por 30 días al alias y enviá el comprobante por WhatsApp. El acceso se habilita después de verificar la acreditación.</p><p class="text-sm text-sky-400 font-mono select-all">yacoleiva</p><button type="button" onclick="copyPaymentAlias()" class="text-xs text-sky-400 underline">Copiar alias</button><a id="activationWhatsApp" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-emerald-600 text-white font-bold text-center text-sm">Enviar solicitud y comprobante por WhatsApp</a></div>
         <button onclick="handleLogin()" class="w-full p-3 rounded-xl bg-sky-500 text-black font-bold">Ingresar</button>
         <button onclick="registerAccount()" class="w-full p-3 rounded-xl border border-sky-500 text-sky-400">Crear cuenta</button>
         <button onclick="resetPassword()" class="text-xs text-sky-400">Recuperar contraseña</button>
-        <div class="flex gap-3 flex-wrap text-xs">
-          <button onclick="sendAdminVerification()" class="text-sky-400">Verificar correo de administrador</button>
-          <button onclick="refreshAdminVerification()" class="text-emerald-400">Ya verifiqué mi correo</button>
-        </div>
+
         <button onclick="logout()" class="block text-xs text-slate-400">Cerrar sesión</button>
         <p class="text-xs text-slate-400">Pagos y activaciones se verifican manualmente por WhatsApp. No compartas tu contraseña ni datos bancarios por chat.</p>
       </div>
@@ -832,6 +830,7 @@
     const fmtDec = (v, d = 1) => (Number(v) || 0).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
     const ADMIN_EMAIL = 'balanzaelmingo@gmail.com';
+    const ADMIN_UID = '1FC5SyQ7ZbVmsBn22XI3E6L6E0X2';
     const auth = getAuth(app);
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     let stopSubs = null, stopLicense = null;
@@ -1036,6 +1035,15 @@
       el.textContent = message;
       el.classList.remove('hidden');
     }
+    window.copyPaymentAlias = async () => {
+      try { await navigator.clipboard.writeText('yacoleiva'); authMessage('Alias copiado: yacoleiva'); }
+      catch { authMessage('Seleccioná y copiá el alias yacoleiva.'); }
+    };
+    function showActivationRequest(user) {
+      const message = 'Hola, quiero activar o renovar FleteCalc Pro por 30 días ($10.000 ARS).\nCorreo: '+user.email+'\nUID: '+user.uid+'\nAdjunto el comprobante de transferencia en este chat.';
+      document.getElementById('activationWhatsApp').href = 'https://wa.me/5492923444424?text='+encodeURIComponent(message);
+      document.getElementById('activationRequest').classList.remove('hidden');
+    }
     function credentials() {
       return [document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value];
     }
@@ -1070,6 +1078,8 @@
       catch { authMessage('No se pudo procesar la solicitud.'); }
     };
     function hideSession() {
+      document.getElementById('activationRequest').classList.add('hidden');
+      document.getElementById('activationWhatsApp').removeAttribute('href');
       if(companyUnsubscribe) companyUnsubscribe(); companyUnsubscribe=null;
       if(membershipUnsubscribe) membershipUnsubscribe(); membershipUnsubscribe=null;
       companyContext = null; document.getElementById('employeeList').replaceChildren(); document.getElementById('companyOwnerControls').classList.add('hidden'); document.getElementById('companyStatus').textContent='';
@@ -1102,11 +1112,7 @@
           initApp(); switchTab('cotizador');
         } catch { if(generation!==authGeneration)return; hideSession(); authMessage('No se pudo cargar la cuenta.'); }
       };
-      if (user.email?.toLowerCase() === ADMIN_EMAIL) {
-        if (!user.emailVerified) {
-          authMessage('Para administrar, verificá el correo electrónico '+ADMIN_EMAIL+' y presioná «Ya verifiqué».');
-          return;
-        }
+      if (user.uid === ADMIN_UID && user.email?.toLowerCase() === ADMIN_EMAIL) {
         activate('admin');
         stopSubs = onSnapshot(collection(db,'subscribers'), snap => {
           subscribers = snap.docs.map(d=>({...d.data(),id:d.id})).filter(d=>d.id !== 'demo-sub');
@@ -1116,13 +1122,14 @@
         stopLicense = onSnapshot(doc(db,'subscribers',user.uid), snap => {
           const license = snap.data();
           if(generation!==authGeneration)return;
-          if (!license || !license.expiresAt || license.expiresAt.toMillis() <= Date.now()) {
+          if (!license || license.status === 'suspended' || !license.expiresAt || license.expiresAt.toMillis() <= Date.now()) {
             if(companyContext){
               // La empresa puede dar acceso a empleados sin licencia particular.
               if(companyContext.id!==user.uid)return;
             }
             hideSession();
-            authMessage('Suscripción pendiente o vencida. Tu identificador para activar: '+user.uid);
+            authMessage('Suscripción pendiente o vencida. Enviá tu solicitud de activación.');
+            showActivationRequest(user);
             document.getElementById('companyJoin').classList.remove('hidden');
             return;
           }
@@ -1138,6 +1145,7 @@
             document.getElementById('userBadge').textContent='ACTIVO · Vence '+currentSession.expires;
             return;
           }
+          document.getElementById('activationRequest').classList.add('hidden');
           activate('user',license);
         },()=>authMessage('No se pudo verificar la suscripción.'));
       }
