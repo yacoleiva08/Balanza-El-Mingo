@@ -208,7 +208,7 @@
             FleteCalc <span class="text-sky-400">Pro</span> — Calculá tu viaje antes de arrancar
           </h2>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Calculá en 30 segundos desde el celular el gasto real de <strong>gasoil (cargado y vacío), cubiertas, aceite, peajes, chofer y costos fijos</strong>, con precios de referencia actualizados por Balanza El Mingo.
+            Calculá en 30 segundos desde el celular el gasto real de <strong>gasoil (cargado y vacío), cubiertas, aceite, peajes, chofer y costos fijos</strong>, con precios de referencia gestionados por Balanza El Mingo.
           </p>
         </div>
 
@@ -344,7 +344,7 @@
 
         <ul class="space-y-1.5 text-xs text-slate-300">
           <li><span class="text-sky-400 font-bold">✓</span> Cálculo de costos por viaje (cargado + vacío)</li>
-          <li><span class="text-sky-400 font-bold">✓</span> Precios de gasoil y cubiertas actualizados en la nube</li>
+          <li><span class="text-sky-400 font-bold">✓</span> Precios de referencia de gasoil y cubiertas gestionados en la nube</li>
           <li><span class="text-sky-400 font-bold">✓</span> Historial de viajes y envío de cotización por WhatsApp</li>
         </ul>
 
@@ -423,7 +423,7 @@
                 Gasoil aplicado: <span id="bannerGasoil" class="text-sky-400">$ 2.350,00 / L</span>
                 <span id="bannerPriceMode" class="ml-1 text-[11px] font-normal text-slate-400">(Referencia Balanza El Mingo)</span>
               </p>
-              <p class="text-[11px] text-slate-400" id="bannerLastUpdate">Actualizado: Hoy</p>
+              <p class="text-[11px] text-slate-400" id="bannerLastUpdate">Fecha de referencia sin confirmar</p>
             </div>
           </div>
           <button onclick="switchTab('parametros')" class="text-xs font-bold text-sky-400 hover:underline">
@@ -762,7 +762,7 @@
             </div>
           </div>
           <button onclick="updateGlobalPrices()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
-            Actualizar Precios en Firestore
+            Guardar precios para suscriptores
           </button>
           <p id="adminPriceToast" class="hidden text-xs text-emerald-400 font-semibold">✓ Precios actualizados en la nube.</p>
         </div>
@@ -866,7 +866,7 @@
     const defaultRefPrices = {
       fuelPrice: 2350,
       tirePrice: 750000,
-      updatedAt: new Date().toLocaleDateString('es-AR')
+      updatedAt: null
     };
 
     const defaultParams = {
@@ -1484,7 +1484,7 @@
 
       document.getElementById('bannerGasoil').textContent = fmtMoney(userParams.fuelPrice) + ' / L';
       document.getElementById('bannerPriceMode').textContent = userParams.useRef ? '(Referencia Balanza El Mingo)' : '(Precio propio)';
-      document.getElementById('bannerLastUpdate').textContent = 'Actualizado: ' + refPrices.updatedAt;
+      document.getElementById('bannerLastUpdate').textContent = userParams.useRef ? (refPrices.updatedAt ? 'Referencia actualizada: ' + refPrices.updatedAt : 'Referencia sin fecha confirmada') : 'Usando precios propios';
     }
 
     window.toggleReferencePrices = function () {
@@ -1690,25 +1690,28 @@
 
     // ==================== ADMIN EN FIRESTORE ====================
     window.updateGlobalPrices = async function () {
-      const f = parseFloat(document.getElementById('adminFuelPrice').value);
-      const t = parseFloat(document.getElementById('adminTirePrice').value);
-      if (f > 0) refPrices.fuelPrice = f;
-      if (t > 0) refPrices.tirePrice = t;
-      refPrices.updatedAt = new Date().toLocaleDateString('es-AR');
-
-      localStorage.setItem('fc_ref_prices', JSON.stringify(refPrices));
+      if(currentSession?.role!=='admin')return;
+      const f = Number(document.getElementById('adminFuelPrice').value);
+      const t = Number(document.getElementById('adminTirePrice').value);
+      const toast = document.getElementById('adminPriceToast');
+      toast.classList.add('hidden');
+      if(!Number.isFinite(f)||!Number.isFinite(t)||f<=0||t<=0)return alert('Ingresá dos precios válidos mayores a cero.');
+      const next = {fuelPrice:f,tirePrice:t,updatedAt:new Date().toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'})};
       try {
-        await setDoc(doc(db, 'config', 'pricing'), refPrices, { merge: true });
+        await setDoc(doc(db, 'config', 'pricing'), next, { merge: true });
       } catch (e) {
         console.warn('No se pudo actualizar pricing en Firestore:', e);
+        alert('No se guardaron los precios en la nube. Revisá la conexión y volvé a intentar.');
+        return;
       }
-
+      refPrices = {...refPrices,...next};
+      try{localStorage.setItem('fc_ref_prices', JSON.stringify(refPrices));}catch(e){console.warn(e);}
       loadParamsIntoForm();
       calculateTrip();
-      const toast = document.getElementById('adminPriceToast');
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 2500);
     };
+
 
     const subscriberState = s => {
       if(s.status==='suspended')return 'suspended';
