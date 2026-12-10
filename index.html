@@ -1750,6 +1750,12 @@
         await setDoc(doc(db,'subscribers',sub.id),{status:'suspended',suspendedAt:serverTimestamp(),expiresAt:new Date(0),expires:'1970-01-01'},{merge:true});
       }catch(err){console.error(err);alert('No se pudo suspender.');}
     };
+    window.deleteSubscriber=async idx=>{
+      const sub=subscribers[idx];if(!sub||currentSession?.role!=='admin'||sub.id===ADMIN_UID)return;
+      if(!confirm('¿Eliminar la suscripción de '+(sub.name||sub.email||sub.id)+'? Se quitará del listado y perderá acceso por esta licencia. Su cuenta e historial se conservarán.'))return;
+      try{await deleteDoc(doc(db,'subscribers',sub.id));}
+      catch(err){console.error(err);alert('No se pudo eliminar la suscripción.');}
+    };
     window.editSubscriber=async idx=>{
       const sub=subscribers[idx];if(!sub||currentSession?.role!=='admin')return;
       const name=prompt('Nombre / empresa:',sub.name||'');if(name===null)return;
@@ -1783,7 +1789,7 @@
           '<td class="p-2">'+(state==='suspended'?'—':esc(expiry))+'</td>'+
           '<td class="p-2 text-right whitespace-nowrap"><button class="text-sky-400 mr-2" onclick="editSubscriber('+i+')">Editar</button>'+
           '<button class="text-emerald-400 mr-2" onclick="renewSubscriber('+i+')">'+action+'</button>'+
-          (state==='suspended'?'':'<button class="text-rose-400" onclick="removeSubscriber('+i+')">Suspender</button>')+'</td></tr>';
+          (state==='suspended'?'':'<button class="text-rose-400 mr-2" onclick="removeSubscriber('+i+')">Suspender</button>')+'<button class="text-rose-400" onclick="deleteSubscriber('+i+')">Eliminar</button></td></tr>';
       }).join(''):'<tr><td colspan="6" class="p-5 text-center text-slate-400">No hay clientes que coincidan con la búsqueda.</td></tr>';
     }
 
