@@ -8,10 +8,11 @@ test('Web pública usa Firebase Balanza El Mingo, nunca Firebase Test',()=>{
  assert.match(html,/projectId:\s*"balanza-el-mingo"/);
  assert.doesNotMatch(html,/fletecalc-pro-test|KNoelWSfLQb6xKW7OCgCISav68E3|ENTORNO DE PRUEBAS/);
 });
-test('Acceso administrador requiere email comprobado, también en reglas',()=>{
- assert.match(html,/user\.emailVerified/);
+test('Acceso administrador requiere UID y correo, también en reglas',()=>{
+ assert.match(html,/user\.uid === ADMIN_UID && user\.email\?\.toLowerCase\(\) === ADMIN_EMAIL/);
+ assert.match(html,/ADMIN_UID = '1FC5SyQ7ZbVmsBn22XI3E6L6E0X2'/);
  assert.match(html,/ADMIN_EMAIL = 'balanzaelmingo@gmail.com'/);
- assert.match(rules,/request\.auth\.token\.email_verified == true/);
+ assert.match(rules,/request\.auth\.uid == '1FC5SyQ7ZbVmsBn22XI3E6L6E0X2'/);
  assert.match(rules,/request\.auth\.token\.email == 'balanzaelmingo@gmail.com'/);
 });
 test('Interfaz nueva conserva datos de contacto y el módulo FleteCalc',()=>{
