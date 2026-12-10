@@ -291,7 +291,7 @@
 
     <footer class="border-t border-slate-900 bg-black py-6 text-center text-xs text-slate-500">
       <p>© 2026 <strong class="text-slate-300">Balanza El Mingo</strong> · Ruta 65 Km 391,3, Laguna Alsina · Todos los días de 07:00 a 00:00 hs · Tel: 2923444424</p>
-    </footer>
+    <details class="text-left text-xs text-slate-300 mt-3 p-3 border border-slate-700 rounded-xl"><summary class="cursor-pointer text-sky-400 font-semibold">Condiciones del servicio y privacidad</summary><div class="space-y-2 mt-3"><p><strong>Servicio:</strong> FleteCalc Pro es una herramienta de estimación de costos y gestión de viajes de Balanza El Mingo. Los resultados dependen de los datos ingresados y no garantizan rentabilidad ni sustituyen asesoramiento contable.</p><p><strong>Suscripción:</strong> $10.000 ARS por 30 días al precio publicado actualmente. La activación y renovación son manuales tras verificar el pago. No hay débito automático. Al vencer, se restringe el acceso; la suspensión o baja de la suscripción no elimina automáticamente la cuenta ni sus registros.</p><p><strong>Consultas, cancelación y reclamos:</strong> contactá a Balanza El Mingo al 2923 44-4424 o por correo a balanzaelmingo@gmail.com. Se respetan los derechos legales aplicables, incluido el derecho de revocación cuando corresponda.</p><p><strong>Privacidad:</strong> se procesan el correo, identificador de cuenta, estado de suscripción y datos que ingreses sobre viajes, vehículos, empresa y finanzas para prestar el servicio. Se utiliza Firebase de Google para autenticación y almacenamiento, y WhatsApp cuando elegís compartir información o solicitar activación. Los registros de empresa pueden ser accesibles a sus miembros autorizados. No compartas contraseñas ni datos bancarios por chat.</p><p>Podés solicitar acceso, rectificación o supresión de tus datos y consultar sobre su conservación mediante el correo indicado. La Agencia de Acceso a la Información Pública es la autoridad de control de la Ley 25.326.</p></div></details></footer>
   </div>
 
   <!-- ==================== MÓDULO FLETCALC PRO ==================== -->
@@ -325,7 +325,7 @@
         <button onclick="resetPassword()" class="text-xs text-sky-400">Recuperar contraseña</button>
 
         <button onclick="logout()" class="block text-xs text-slate-400">Cerrar sesión</button>
-        <p class="text-xs text-slate-400">Pagos y activaciones se verifican manualmente por WhatsApp. No compartas tu contraseña ni datos bancarios por chat.</p>
+        <p class="text-xs text-slate-400">Pagos y activaciones se verifican manualmente por WhatsApp. No compartas tu contraseña ni datos bancarios por chat.</p><details class="text-left text-xs text-slate-300 mt-3 p-3 border border-slate-700 rounded-xl"><summary class="cursor-pointer text-sky-400 font-semibold">Condiciones del servicio y privacidad</summary><div class="space-y-2 mt-3"><p><strong>Servicio:</strong> FleteCalc Pro es una herramienta de estimación de costos y gestión de viajes de Balanza El Mingo. Los resultados dependen de los datos ingresados y no garantizan rentabilidad ni sustituyen asesoramiento contable.</p><p><strong>Suscripción:</strong> $10.000 ARS por 30 días al precio publicado actualmente. La activación y renovación son manuales tras verificar el pago. No hay débito automático. Al vencer, se restringe el acceso; la suspensión o baja de la suscripción no elimina automáticamente la cuenta ni sus registros.</p><p><strong>Consultas, cancelación y reclamos:</strong> contactá a Balanza El Mingo al 2923 44-4424 o por correo a balanzaelmingo@gmail.com. Se respetan los derechos legales aplicables, incluido el derecho de revocación cuando corresponda.</p><p><strong>Privacidad:</strong> se procesan el correo, identificador de cuenta, estado de suscripción y datos que ingreses sobre viajes, vehículos, empresa y finanzas para prestar el servicio. Se utiliza Firebase de Google para autenticación y almacenamiento, y WhatsApp cuando elegís compartir información o solicitar activación. Los registros de empresa pueden ser accesibles a sus miembros autorizados. No compartas contraseñas ni datos bancarios por chat.</p><p>Podés solicitar acceso, rectificación o supresión de tus datos y consultar sobre su conservación mediante el correo indicado. La Agencia de Acceso a la Información Pública es la autoridad de control de la Ley 25.326.</p></div></details>
       </div>
 
       <div class="panel-card rounded-2xl p-5 border-sky-500/35 space-y-4">
@@ -515,7 +515,7 @@
                 <p id="resMargin" class="text-xs font-semibold text-emerald-300 mt-1">Margen: 0,0%</p>
               </div>
               <div class="rounded-2xl p-4 bg-slate-950 border border-sky-500/40">
-                <p class="text-[11px] font-bold uppercase text-sky-400">Mín. (+20% margen)</p>
+                <p class="text-[11px] font-bold uppercase text-sky-400">Sugerido (+20% sobre costo)</p>
                 <p id="resMinSuggested" class="text-2xl font-black text-white mt-1">$ 0,00</p>
                 <p id="resMinPerKm" class="text-xs text-slate-400 mt-1">$ 0,00 / km sugerido</p>
               </div>
@@ -1624,7 +1624,7 @@
         `Flete Bruto: ${fmtMoney(lastCalc.gross)}`,
         `Costo Est. Total: ${fmtMoney(lastCalc.totalCost)}`,
         `Ganancia Neta Est.: ${fmtMoney(lastCalc.net)}`,
-        `Tarifa Mín. Sugerida (+20%): ${fmtMoney(lastCalc.minSuggested)}`
+        `Tarifa sugerida (+20% sobre costo): ${fmtMoney(lastCalc.minSuggested)}`
       ].join('\n');
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
