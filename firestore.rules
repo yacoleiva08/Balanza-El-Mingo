@@ -5,7 +5,7 @@ service cloud.firestore {
   function owner(uid) { return signed() && request.auth.uid == uid; }
   function admin() {
    return signed() && request.auth.token.email == 'balanzaelmingo@gmail.com' &&
-          request.auth.token.email_verified == true;
+          request.auth.uid == '1FC5SyQ7ZbVmsBn22XI3E6L6E0X2';
   }
   function active(uid) {
    return exists(/databases/$(database)/documents/subscribers/$(uid)) &&
