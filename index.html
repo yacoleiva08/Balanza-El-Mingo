@@ -541,6 +541,10 @@
                   <span id="costDriver" class="font-bold text-white">$ 0,00</span>
                 </div>
                 <div class="py-2 flex justify-between">
+                  <span class="text-slate-400">Comisión flete / transporte (<span id="resCommPct">10</span>%)</span>
+                  <span id="costCommission" class="font-bold text-white">$ 0,00</span>
+                </div>
+                <div class="py-2 flex justify-between">
                   <span class="text-slate-400">Fijos anuales prorrateados</span>
                   <span id="costFixedAnnual" class="font-bold text-white">$ 0,00</span>
                 </div>
@@ -613,6 +617,10 @@
           <div>
             <label class="block text-slate-400 mb-1">Comisión Chofer (%)</label>
             <input id="pDriverPct" type="number" step="0.5" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Comisión Flete / Dador (%)</label>
+            <input id="pCommPct" type="number" step="0.5" oninput="saveUserParams()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Seguros + Patente + VTV Anual ($)</label>
@@ -880,6 +888,7 @@
       oilCost: 420000,
       oilInterval: 15000,
       driverPct: 18,
+      commPct: 10,
       annualFixed: 4500000,
       annualMaint: 5000000,
       annualKm: 60000
@@ -1472,6 +1481,7 @@
       document.getElementById('pOilCost').value = userParams.oilCost;
       document.getElementById('pOilInterval').value = userParams.oilInterval;
       document.getElementById('pDriverPct').value = userParams.driverPct;
+      document.getElementById('pCommPct').value = userParams.commPct ?? 10;
       document.getElementById('pAnnualFixed').value = userParams.annualFixed;
       document.getElementById('pAnnualMaint').value = userParams.annualMaint;
       document.getElementById('pAnnualKm').value = userParams.annualKm;
@@ -1509,6 +1519,7 @@
       userParams.oilCost = parseFloat(document.getElementById('pOilCost').value) || 0;
       userParams.oilInterval = parseFloat(document.getElementById('pOilInterval').value) || 1;
       userParams.driverPct = parseFloat(document.getElementById('pDriverPct').value) || 0;
+      userParams.commPct = parseFloat(document.getElementById('pCommPct').value) || 0;
       userParams.annualFixed = parseFloat(document.getElementById('pAnnualFixed').value) || 0;
       userParams.annualMaint = parseFloat(document.getElementById('pAnnualMaint').value) || 0;
       userParams.annualKm = parseFloat(document.getElementById('pAnnualKm').value) || 1;
@@ -1565,10 +1576,11 @@
       const costTires = (totalKm * userParams.tirePrice * userParams.tireCount) / (userParams.tireLife || 1);
       const costOil = (totalKm / (userParams.oilInterval || 1)) * userParams.oilCost;
       const costDriver = gross * (userParams.driverPct / 100);
+      const costCommission = gross * ((userParams.commPct ?? 10) / 100);
       const costFixedAnnual = ((userParams.annualFixed + userParams.annualMaint) / (userParams.annualKm || 1)) * totalKm;
       const costTollsExtras = tolls + extras;
 
-      const totalCost = costFuel + costTires + costOil + costDriver + costFixedAnnual + costTollsExtras;
+      const totalCost = costFuel + costTires + costOil + costDriver + costCommission + costFixedAnnual + costTollsExtras;
       const net = gross - totalCost;
       const margin = gross > 0 ? (net / gross) * 100 : 0;
       const minSuggested = totalCost * 1.20;
@@ -1602,6 +1614,8 @@
       document.getElementById('costOil').textContent = fmtMoney(costOil);
       document.getElementById('resDriverPct').textContent = fmtDec(userParams.driverPct, 0);
       document.getElementById('costDriver').textContent = fmtMoney(costDriver);
+      document.getElementById('resCommPct').textContent = fmtDec(userParams.commPct ?? 10, 0);
+      document.getElementById('costCommission').textContent = fmtMoney(costCommission);
       document.getElementById('costFixedAnnual').textContent = fmtMoney(costFixedAnnual);
       document.getElementById('costTollsExtras').textContent = fmtMoney(costTollsExtras);
 
